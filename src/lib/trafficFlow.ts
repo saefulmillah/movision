@@ -23,12 +23,16 @@ export function arahLabel(a: string): string {
   return ARAH_LABEL[a] ?? a.charAt(0).toUpperCase() + a.slice(1);
 }
 
-/** Warna & label tiap level kepadatan/status. */
+/** Warna & label tiap level kepadatan/status.
+   Catatan makna: "ramai/padat/kritis" adalah INDIKASI dari volume arus
+   (rasio keterisian), BUKAN vonis antrian/macet. Antrian nyata diverifikasi
+   lewat CCTV — karena itu label memakai awalan "Indikasi". Warna tetap dari
+   level ranking agar konsisten di peta. */
 export const LEVEL_META: Record<Level, { label: string; color: string }> = {
   lancar: { label: "Lancar", color: "#22c55e" },
-  ramai: { label: "Ramai", color: "#eab308" },
-  padat: { label: "Padat", color: "#f97316" },
-  kritis: { label: "Kritis", color: "#ef4444" },
+  ramai: { label: "Indikasi ramai", color: "#eab308" },
+  padat: { label: "Indikasi padat", color: "#f97316" },
+  kritis: { label: "Indikasi kritis", color: "#ef4444" },
   anomali: { label: "Diduga Hambatan", color: "#a855f7" },
   data: { label: "Data Terputus", color: "#64748b" },
   "n/a": { label: "—", color: "#64748b" }

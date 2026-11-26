@@ -142,6 +142,12 @@
   border-radius: 50%;
   flex: none;
 }
+.densityLegendNote {
+  flex-basis: 100%;
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+  color: var(--text-faint);
+}
 
 /* Legenda garis ruas: solid beragam (operasional) / merah putus-putus (fungsional) */
 .routeLegend {

@@ -118,13 +118,13 @@ export function LayerPanel({
         </div>
 
         <div className={styles.layerRow} data-active={densityOn || undefined}>
-          <div className={styles.layerZone} style={{ cursor: "default" }} title="Tooltip kepadatan gerbang yang selalu tampil (marker gerbang padat ikut muncul walau layer Gerbang Tol dimatikan).">
+          <div className={styles.layerZone} style={{ cursor: "default" }} title="Indikasi kepadatan gerbang dari volume arus (selalu tampil). Bersifat indikatif — antrian nyata dicek lewat CCTV. Marker gerbang terindikasi padat ikut muncul walau layer Gerbang Tol dimatikan.">
             <span className={styles.layerIcon} style={{ background: "color-mix(in srgb, var(--sem-orange, #f97316) 16%, transparent)", color: "var(--sem-orange, #f97316)" }}>
               <Icon name="gauge" size={16} />
             </span>
             <span className={styles.layerInfo}>
               <span className={styles.layerName}>Status Kepadatan</span>
-              <span className={styles.layerCount}>{densityCount} gerbang padat</span>
+              <span className={styles.layerCount}>{densityCount} gerbang terindikasi padat · cek CCTV</span>
             </span>
           </div>
           <Switch
@@ -143,6 +143,9 @@ export function LayerPanel({
                 {LEVEL_META[key].label}
               </span>
             ))}
+            <span className={styles.densityLegendNote}>
+              Status indikatif dari volume arus — antrian nyata diverifikasi lewat CCTV gerbang.
+            </span>
           </div>
         )}
 

@@ -47,7 +47,7 @@ export function PeringatanPage() {
       <div className={styles.header}>
         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <strong style={{ fontSize: "var(--fs-md)" }}>Peringatan & CCTV</strong>
-          <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>Gerbang yang padat atau diduga terhambat. Pilih salah satu untuk memverifikasi lewat kamera CCTV.</span>
+          <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>Gerbang terindikasi padat atau diduga terhambat. Pilih salah satu untuk memverifikasi lewat kamera CCTV.</span>
         </div>
         <span className={styles.headSpacer} />
         <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>{alerts.length} perlu perhatian</span>
@@ -60,7 +60,7 @@ export function PeringatanPage() {
           {error && !data ? (
             <EmptyState icon="triangle-alert" title="Gagal memuat" description={error} />
           ) : alerts.length === 0 ? (
-            <EmptyState icon="shield-check" title={loading ? "Memuat…" : "Semua aman"} description="Tak ada gerbang padat atau diduga hambatan." />
+            <EmptyState icon="shield-check" title={loading ? "Memuat…" : "Semua aman"} description="Tak ada gerbang terindikasi padat atau diduga hambatan." />
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {alerts.map((a) => {

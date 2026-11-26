@@ -150,11 +150,13 @@ export function gateToPoint(g: GateAlert, concern?: Map<string, GateConcern>): M
   };
 }
 
-/** Label tooltip gerbang: level + penanda antrian & saran mobile reader. */
+/** Label tooltip gerbang: level (indikasi) + penanda antrian & saran mobile
+    reader. Status = indikasi dari volume; antrian nyata dicek lewat CCTV. */
 function gateDensityLabel(d: GateConcern): string {
   const parts = [LAYER_TYPE_LABEL.gate, d.label];
-  if (d.antri) parts.push(d.note ? `Antri (${d.note})` : "Antri");
+  if (d.antri) parts.push(d.note ? `Dugaan antri (${d.note})` : "Dugaan antri");
   if (d.reader) parts.push("⚑ Mobile reader");
+  parts.push("cek CCTV");
   return parts.join(" · ");
 }
 export function gateToItem(g: GateAlert): ListItem {

@@ -123,7 +123,7 @@ function ArahCards({ arah, gateName }: { arah: string; gateName: string }) {
       </Card>
 
       {/* M3 — Kepadatan */}
-      <Card title="Kepadatan" hint='"Terisi" = seberapa penuh gerbang dibanding kapasitasnya.'>
+      <Card title="Kepadatan" hint='"Terisi" = seberapa penuh gerbang dibanding kapasitasnya. Status bersifat indikasi dari volume — antrian nyata dicek lewat CCTV.'>
         {nearest ? (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div style={{ minWidth: 0 }}>
@@ -278,7 +278,7 @@ function AllCards() {
       </Card>
 
       {/* Gerbang yang perlu perhatian (padat/kritis) lintas ruas */}
-      <Card title="Gerbang Perlu Perhatian" hint='Gerbang padat/kritis. "Antri" = jenuh bertahan / waktu tempuh naik; ⚑ = disarankan mobile reader.'>
+      <Card title="Gerbang Perlu Perhatian" hint='Gerbang terindikasi padat/kritis dari volume — perlu dicek CCTV. "Dugaan antri" = jenuh bertahan / waktu tempuh naik; ⚑ = disarankan mobile reader.'>
         {attention.length === 0 ? (
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: "var(--fs-sm)", color: "var(--sem-green, #22c55e)" }}>
             <Icon name="check" size={15} /> Semua gerbang relatif lancar.
@@ -296,7 +296,7 @@ function AllCards() {
                     </div>
                     <div style={{ fontSize: "var(--fs-xs)", color: "var(--text-muted)" }}>
                       {arahLabel(d.arah)} · terisi {pctFull(d.rho)}
-                      {d.antri && <span style={{ color: "#ef4444", fontWeight: 600 }}> · Antri{ttUp}</span>}
+                      {d.antri && <span style={{ color: "#ef4444", fontWeight: 600 }}> · Dugaan antri{ttUp}</span>}
                     </div>
                   </div>
                   <LevelBadge level={d.level} size="sm" />

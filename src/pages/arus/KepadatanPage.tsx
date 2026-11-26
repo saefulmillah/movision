@@ -54,7 +54,7 @@ export function KepadatanPage() {
       <div className={styles.header}>
         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <strong style={{ fontSize: "var(--fs-md)" }}>Kepadatan Gerbang</strong>
-          <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>Seberapa penuh tiap gerbang dibanding kapasitasnya (1 jam terakhir). Angka bersifat perkiraan.</span>
+          <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>Seberapa penuh tiap gerbang dibanding kapasitasnya (1 jam terakhir). Angka bersifat perkiraan; status adalah indikasi dari volume — antrian nyata diverifikasi lewat CCTV.</span>
         </div>
         <span className={styles.headSpacer} />
         <Select className={styles.filter} value={basis} onValueChange={(v) => setBasis(v as Basis)} options={BASIS_OPTIONS} icon="sliders-horizontal" ariaLabel="Basis ρ" />
@@ -63,7 +63,7 @@ export function KepadatanPage() {
       </div>
 
       <Hint style={{ margin: "0 0 4px" }}>
-        "Terisi" = arus dibanding kapasitas praktis gerbang (dari data nyata). Di bawah 70% <b style={{ color: "#22c55e" }}>Lancar</b> · 70–85% <b style={{ color: "#eab308" }}>Ramai</b> · 85–95% <b style={{ color: "#f97316" }}>Padat</b> · di atas 95% <b style={{ color: "#ef4444" }}>Kritis</b>. "Desain" = pemakaian terhadap kapasitas desain resmi (1080/gardu), untuk pelaporan.
+        "Terisi" = arus dibanding kapasitas praktis gerbang (dari data nyata). Di bawah 70% <b style={{ color: "#22c55e" }}>Lancar</b> · 70–85% <b style={{ color: "#eab308" }}>Indikasi ramai</b> · 85–95% <b style={{ color: "#f97316" }}>Indikasi padat</b> · di atas 95% <b style={{ color: "#ef4444" }}>Indikasi kritis</b>. Status ini indikatif dari volume — antrian nyata dipastikan lewat CCTV, bukan vonis macet. "Desain" = pemakaian terhadap kapasitas desain resmi (1080/gardu), untuk pelaporan.
       </Hint>
       <div className={styles.body}>
         <div className={styles.tableCard}>
