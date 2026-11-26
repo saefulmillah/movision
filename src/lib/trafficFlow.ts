@@ -145,6 +145,32 @@ export interface PrediksiRow {
 }
 export interface PrediksiListResp { tanggal: string; count: number; items: PrediksiRow[]; }
 
+export interface RuasItem { nama_ruas: string; kode_bujt: string[]; arah: string[]; }
+export interface RuasListResp { count: number; items: RuasItem[]; }
+
+export type ForecastStatus = "normal_ramai" | "cenderung_padat" | "padat";
+export interface ForecastHour {
+  jam: number; vol_pred: number; rho_pred: number | null; level: Level;
+}
+export interface ForecastDay {
+  tanggal: string; dow: number; dow_label: string;
+  status: ForecastStatus; status_label: string;
+  peak_windows: { from: string; to: string }[];
+  hours: ForecastHour[];
+}
+export interface ForecastResp {
+  ruas: string | null; days: number; kapasitas_jam: number | null;
+  trend_factor: number | null; metode: string | null; catatan: string | null;
+  count: number; items: ForecastDay[];
+}
+
+/** Warna badge status prediksi harian (indikasi, bukan vonis macet). */
+export const FORECAST_STATUS_META: Record<ForecastStatus, { label: string; color: string }> = {
+  normal_ramai: { label: "Normal / ramai", color: "#22c55e" },
+  cenderung_padat: { label: "Cenderung padat", color: "#eab308" },
+  padat: { label: "Indikasi padat", color: "#f97316" }
+};
+
 export interface ArahMapItem {
   kode_bujt: string; gb_tujuan: string; arah: Arah;
   is_open_system: boolean; is_active: boolean;
@@ -180,13 +206,15 @@ export const trafficFlow = {
     api.get<ThroughputResp>(`${B}/throughput${qs(p)}`),
   arahMap: () => api.get<ArahMapResp>(`${B}/arah-map`),
   health: () => api.get<HealthResp>(`${B}/health`),
-  hourly: () => api.get<HourlyResp>(`${B}/hourly`),
+  ruas: () => api.get<RuasListResp>(`${B}/ruas`),
+  hourly: (ruas?: string) => api.get<HourlyResp>(`${B}/hourly${qs({ ruas })}`),
+  forecast: (p: { ruas?: string; days?: number }) => api.get<ForecastResp>(`${B}/forecast${qs(p)}`),
   density: (arah?: string) => api.get<DensityResp>(`${B}/density${qs({ arah })}`),
   ranking: (p?: { min_level?: string; limit?: number }) => api.get<RankingResp>(`${B}/ranking${qs(p)}`),
   capacity: () => api.get<CapacityResp>(`${B}/capacity`),
   anomaly: (arah?: string) => api.get<AnomalyResp>(`${B}/anomaly${qs({ arah })}`),
   cctv: (p?: { arah?: string; gb_tujuan?: string }) => api.get<CctvResp>(`${B}/cctv${qs(p)}`),
-  prediksiVs: (arah?: string) => api.get<PrediksiVsResp>(`${B}/prediksi-vs${qs({ arah })}`),
+  prediksiVs: (arah?: string, ruas?: string) => api.get<PrediksiVsResp>(`${B}/prediksi-vs${qs({ arah, ruas })}`),
   prediksiList: (tanggal?: string) => api.get<PrediksiListResp>(`${B}/prediksi${qs({ tanggal })}`),
   prediksiUpsert: (rows: Omit<PrediksiRow, "source" | "updated_at">[]) =>
     api.post<{ upserted: number }>(`${B}/prediksi`, rows),

@@ -7,7 +7,10 @@ import type { SelectOption } from "@/components/ui";
 import { usePolling } from "@/lib/usePolling";
 import { trafficFlow, ARAH_UTAMA, arahLabel, type HourlyResp, type PrediksiVsResp } from "@/lib/trafficFlow";
 import { fmt, StatTile, Hint } from "./parts";
+import { PrediksiKondisiPanel } from "./PrediksiKondisiPanel";
 import styles from "@/pages/modules.module.css";
+
+const ALL_RUAS = "__all__";
 
 const ARAH_COLOR: Record<string, string> = {
   palembang: "#3b82f6", pekanbaru: "#22c55e", padang: "#f59e0b", medan: "#a855f7", bengkulu: "#64748b"
@@ -22,12 +25,26 @@ interface TrenData { hourly: HourlyResp; pred: PrediksiVsResp; }
 
 export function TrenPage() {
   const [mode, setMode] = useState("arah");
+  const [ruasSel, setRuasSel] = useState(ALL_RUAS);
+  const ruas = ruasSel === ALL_RUAS ? "" : ruasSel;
+
+  // Daftar ruas untuk dropdown (jarang berubah → sekali ambil).
+  const ruasFetcher = useCallback(() => trafficFlow.ruas(), []);
+  const { data: ruasData } = usePolling(ruasFetcher, 0);
+  const ruasOptions: SelectOption[] = useMemo(
+    () => [
+      { value: ALL_RUAS, label: "Semua Ruas" },
+      ...(ruasData?.items ?? []).map((r) => ({ value: r.nama_ruas, label: r.nama_ruas }))
+    ],
+    [ruasData]
+  );
 
   const fetcher = useCallback(async (): Promise<TrenData> => {
-    const [hourly, pred] = await Promise.all([trafficFlow.hourly(), trafficFlow.prediksiVs()]);
+    const scope = ruas || undefined;
+    const [hourly, pred] = await Promise.all([trafficFlow.hourly(scope), trafficFlow.prediksiVs(undefined, scope)]);
     return { hourly, pred };
-  }, []);
-  const { data, loading, error } = usePolling<TrenData>(fetcher, 120000);
+  }, [ruas]);
+  const { data, loading, error } = usePolling<TrenData>(fetcher, 120000, [ruas]);
 
   const jamNow = data?.hourly.jam_berjalan ?? -1;
 
@@ -60,6 +77,7 @@ export function TrenPage() {
           <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>Jumlah kendaraan per jam hari ini dibanding prediksi. Jam yang sedang berjalan belum lengkap.</span>
         </div>
         <span className={styles.headSpacer} />
+        <Select className={styles.filter} value={ruasSel} onValueChange={setRuasSel} options={ruasOptions} icon="route" ariaLabel="Ruas" />
         <Select className={styles.filter} value={mode} onValueChange={setMode} options={MODE_OPTIONS} icon="layers" ariaLabel="Mode" />
       </div>
 
@@ -120,6 +138,9 @@ export function TrenPage() {
             <b>EOD</b> (End of Day) = perkiraan total kendaraan sampai akhir hari, dihitung dari pola jam biasanya; baru muncul setelah hari berjalan cukup (saat ini sekitar jam {jamNow}).
             {data?.pred.items.some((p) => p.source === "baseline") ? " Sebagian target masih berdasar pola histori — ganti dengan angka resmi di menu Setelan." : null}
           </span>
+
+          <div style={{ height: 1, background: "var(--line)", margin: "4px 0" }} />
+          <PrediksiKondisiPanel ruas={ruas || undefined} />
         </>
       )}
     </div>
