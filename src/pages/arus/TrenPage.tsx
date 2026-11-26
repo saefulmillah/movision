@@ -34,7 +34,11 @@ export function TrenPage() {
   const ruasOptions: SelectOption[] = useMemo(
     () => [
       { value: ALL_RUAS, label: "Semua Ruas" },
-      ...(ruasData?.items ?? []).map((r) => ({ value: r.nama_ruas, label: r.nama_ruas }))
+      ...(ruasData?.items ?? []).map((r) => ({
+        value: r.nama_ruas,
+        label: r.nama_ruas,
+        group: r.regional_label || undefined
+      }))
     ],
     [ruasData]
   );

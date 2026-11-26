@@ -489,7 +489,6 @@ export function PetaPage() {
       {/* Panel layer kiri: normal inline; fullscreen jadi drawer di balik EdgeTab */}
       {!full ? (
         <LayerPanel
-          branchName={branchName}
           visible={visible}
           counts={counts}
           badges={badges}
@@ -515,7 +514,6 @@ export function PetaPage() {
           </button>
           <div className={styles.fullLayerPanel} data-open={layersOpen}>
             <LayerPanel
-              branchName={branchName}
               visible={visible}
               counts={counts}
               badges={badges}

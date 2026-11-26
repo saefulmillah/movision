@@ -1,6 +1,5 @@
 import { useLocation } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
-import { BranchPicker } from "./BranchPicker";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useSse } from "@/context/SseContext";
@@ -50,8 +49,6 @@ export function TopBar({ openTickets, onMenuClick }: TopBarProps) {
       </button>
 
       <span className={styles.title}>{title}</span>
-
-      <BranchPicker className={styles.branchTrigger} />
 
       <span className={styles.spacer} />
 

@@ -94,3 +94,22 @@
   display: inline-flex;
   color: var(--st-blue);
 }
+
+/* Header grup (mis. regional) di dalam dropdown ter-group. */
+.groupLabel {
+  padding: 8px 10px 4px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.group:not(:first-child) .groupLabel {
+  margin-top: 2px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+/* Anak grup menjorok agar hierarki terbaca. */
+.itemIndent {
+  padding-left: 22px;
+}

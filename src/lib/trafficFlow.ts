@@ -145,7 +145,13 @@ export interface PrediksiRow {
 }
 export interface PrediksiListResp { tanggal: string; count: number; items: PrediksiRow[]; }
 
-export interface RuasItem { nama_ruas: string; kode_bujt: string[]; arah: string[]; }
+export interface RuasItem {
+  nama_ruas: string; kode_bujt: string[]; arah: string[];
+  /** Kode regional (SUMBAGUT/SUMBAGTENG/SUMBAGSEL/JKT) — untuk grup dropdown. */
+  regional?: string | null;
+  /** Label regional ("Sumatra Bagian Utara", "Jakarta", …) — header grup. */
+  regional_label?: string | null;
+}
 export interface RuasListResp { count: number; items: RuasItem[]; }
 
 export type ForecastStatus = "normal_ramai" | "cenderung_padat" | "padat";

@@ -39,6 +39,11 @@
   color: var(--text);
   margin-top: 2px;
 }
+/* Pemilih ruas di header panel peta — selebar panel, di bawah label. */
+.panelHeadPicker {
+  margin-top: 6px;
+  width: 100%;
+}
 
 .layerList {
   flex: 1 1 auto;

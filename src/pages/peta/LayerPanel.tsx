@@ -1,5 +1,6 @@
 import { Icon } from "@/components/ui/Icon";
 import { Switch } from "@/components/ui";
+import { BranchPicker } from "@/components/shell/BranchPicker";
 import { LAYERS } from "./layers";
 import type { LayerKey } from "./layers";
 import { FUNCTIONAL_COLOR, ROUTE_LAYERS } from "./routeLayers";
@@ -16,7 +17,6 @@ const DENSITY_LEGEND: { key: keyof typeof LEVEL_META; }[] = [
 ];
 
 interface LayerPanelProps {
-  branchName: string;
   visible: Record<LayerKey, boolean>;
   counts: Record<LayerKey, number>;
   badges: Record<LayerKey, number>;
@@ -32,7 +32,6 @@ interface LayerPanelProps {
 }
 
 export function LayerPanel({
-  branchName,
   visible,
   counts,
   badges,
@@ -50,7 +49,7 @@ export function LayerPanel({
     <aside className={styles.layerPanel}>
       <div className={styles.panelHead}>
         <div className={styles.panelHeadLabel}>Ruas Aktif</div>
-        <div className={styles.panelHeadValue}>{branchName}</div>
+        <BranchPicker className={styles.panelHeadPicker} />
       </div>
 
       <div className={styles.layerList}>
