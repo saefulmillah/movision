@@ -13,8 +13,18 @@ interface BranchPickerProps {
 export function BranchPicker({ className }: BranchPickerProps = {}) {
   const { branches, activeBranchId, setActiveBranch } = useBranch();
 
+  // Opsi ter-group per regional (data /map/branches sudah terurut per regional
+  // → nama dari backend). "Semua Ruas" tetap di paling atas tanpa grup. Gaya
+  // grup sama dengan RuasSelect agar satu standar tampilan.
   const options = useMemo<SelectOption[]>(
-    () => [{ value: ALL, label: "Semua Ruas" }, ...branches.map((b) => ({ value: String(b.id), label: b.branch_name }))],
+    () => [
+      { value: ALL, label: "Semua Ruas" },
+      ...branches.map((b) => ({
+        value: String(b.id),
+        label: b.branch_name,
+        group: b.regional_label || undefined
+      }))
+    ],
     [branches]
   );
 

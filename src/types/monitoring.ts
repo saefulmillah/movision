@@ -17,6 +17,10 @@ export interface Branch {
   branch_name: string;
   center_lat: number;
   center_lng: number;
+  /** Kode regional (SUMBAGUT/SUMBAGTENG/SUMBAGSEL/JKT/LAINNYA) — untuk grup dropdown. */
+  regional?: string | null;
+  /** Label regional ("Sumatra Bagian Utara", "Jakarta", …) — header grup. */
+  regional_label?: string | null;
 }
 
 export interface GateAlert {
