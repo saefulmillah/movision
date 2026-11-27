@@ -58,6 +58,12 @@ export function usePeriod(defaultKey = "12m") {
 }
 
 // ---- Daftar ruas (branch) untuk filter ----
+// Sentinel non-kosong untuk "Semua ruas". Radix Select memperlakukan value ""
+// sebagai "tak ada pilihan" → labelnya tak tampil di tombol. Nilai ini hanya
+// dipakai di lapisan UI; ke state/API tetap dipetakan ke "" (branch_code kosong
+// = semua), jadi arti kiriman ke backend tak berubah.
+export const ALL_BRANCH = "all";
+
 export function useBranchOptions() {
   const [branches, setBranches] = useState<Branch[]>([]);
   useEffect(() => {
@@ -68,7 +74,7 @@ export function useBranchOptions() {
   // Backend sudah urut per regional → kelompokkan berurutan via field `group`.
   const options: SelectOption[] = useMemo(
     () => [
-      { value: "", label: "Semua ruas" },
+      { value: ALL_BRANCH, label: "Semua ruas" },
       ...branches.map((b) => ({
         value: b.branch_code,
         label: b.name || b.branch_code,
@@ -102,7 +108,13 @@ export function FilterBar(props: {
         />
       )}
       {branch && (
-        <Select value={branch.value} onValueChange={branch.onChange} options={branch.options} icon="map-pin" ariaLabel="Ruas" />
+        <Select
+          value={branch.value || ALL_BRANCH}
+          onValueChange={(v) => branch.onChange(v === ALL_BRANCH ? "" : v)}
+          options={branch.options}
+          icon="map-pin"
+          ariaLabel="Ruas"
+        />
       )}
       <div className={styles.spacer} />
       {dataAsOf && (
