@@ -25,8 +25,7 @@ function isCameraOnline(c: { is_active: number; stream_play_url: string | null }
 }
 
 export function CctvPage() {
-  const { activeBranchId, activeBranch } = useBranch();
-  const branchName = activeBranch?.branch_name ?? "Semua Ruas";
+  const { activeBranchId } = useBranch();
 
   const { data, loading, error } = usePolling(() => fetchCameras(activeBranchId), 30000, [activeBranchId]);
   const cameras = useMemo(() => data ?? [], [data]);
@@ -141,7 +140,6 @@ export function CctvPage() {
       <div className={styles.main}>
         {!full && (
           <CctvToolbar
-            branchName={branchName}
             online={online}
             offline={offline}
             cols={cols}

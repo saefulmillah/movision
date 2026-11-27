@@ -1,5 +1,6 @@
 import { Button, Switch, Tabs } from "@/components/ui";
 import type { TabItem } from "@/components/ui";
+import { BranchPicker } from "@/components/shell/BranchPicker";
 import styles from "./cctv.module.css";
 
 const GRID_TABS: TabItem[] = [
@@ -9,7 +10,6 @@ const GRID_TABS: TabItem[] = [
 ];
 
 interface CctvToolbarProps {
-  branchName: string;
   online: number;
   offline: number;
   cols: number;
@@ -19,10 +19,10 @@ interface CctvToolbarProps {
   onToggleOffline: () => void;
 }
 
-export function CctvToolbar({ branchName, online, offline, cols, onCols, onFull, showOffline, onToggleOffline }: CctvToolbarProps) {
+export function CctvToolbar({ online, offline, cols, onCols, onFull, showOffline, onToggleOffline }: CctvToolbarProps) {
   return (
     <div className={styles.toolbar}>
-      <span className={styles.tbBranch}>{branchName}</span>
+      <BranchPicker className={styles.tbBranch} />
       <span className={styles.tbCount}>
         <span>
           <b>{online}</b> online
