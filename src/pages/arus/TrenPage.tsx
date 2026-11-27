@@ -4,13 +4,12 @@ import {
 } from "recharts";
 import { Card, EmptyState, Icon, Select } from "@/components/ui";
 import type { SelectOption } from "@/components/ui";
+import { RuasSelect } from "@/components/shell/RuasSelect";
 import { usePolling } from "@/lib/usePolling";
 import { trafficFlow, ARAH_UTAMA, arahLabel, type HourlyResp, type PrediksiVsResp } from "@/lib/trafficFlow";
 import { fmt, StatTile, Hint } from "./parts";
 import { PrediksiKondisiPanel } from "./PrediksiKondisiPanel";
 import styles from "@/pages/modules.module.css";
-
-const ALL_RUAS = "__all__";
 
 const ARAH_COLOR: Record<string, string> = {
   palembang: "#3b82f6", pekanbaru: "#22c55e", padang: "#f59e0b", medan: "#a855f7", bengkulu: "#64748b"
@@ -25,23 +24,7 @@ interface TrenData { hourly: HourlyResp; pred: PrediksiVsResp; }
 
 export function TrenPage() {
   const [mode, setMode] = useState("arah");
-  const [ruasSel, setRuasSel] = useState(ALL_RUAS);
-  const ruas = ruasSel === ALL_RUAS ? "" : ruasSel;
-
-  // Daftar ruas untuk dropdown (jarang berubah → sekali ambil).
-  const ruasFetcher = useCallback(() => trafficFlow.ruas(), []);
-  const { data: ruasData } = usePolling(ruasFetcher, 0);
-  const ruasOptions: SelectOption[] = useMemo(
-    () => [
-      { value: ALL_RUAS, label: "Semua Ruas" },
-      ...(ruasData?.items ?? []).map((r) => ({
-        value: r.nama_ruas,
-        label: r.nama_ruas,
-        group: r.regional_label || undefined
-      }))
-    ],
-    [ruasData]
-  );
+  const [ruas, setRuas] = useState("");
 
   const fetcher = useCallback(async (): Promise<TrenData> => {
     const scope = ruas || undefined;
@@ -81,7 +64,7 @@ export function TrenPage() {
           <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>Jumlah kendaraan per jam hari ini dibanding prediksi. Jam yang sedang berjalan belum lengkap.</span>
         </div>
         <span className={styles.headSpacer} />
-        <Select className={styles.filter} value={ruasSel} onValueChange={setRuasSel} options={ruasOptions} icon="route" ariaLabel="Ruas" />
+        <RuasSelect className={styles.filter} value={ruas} onValueChange={setRuas} />
         <Select className={styles.filter} value={mode} onValueChange={setMode} options={MODE_OPTIONS} icon="layers" ariaLabel="Mode" />
       </div>
 
