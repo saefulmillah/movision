@@ -32,6 +32,10 @@ export interface Branch {
   name: string;
   region_name: string | null;
   length_km: number | null;
+  /** Kode regional (SUMBAGUT/SUMBAGTENG/SUMBAGSEL/JKT/LAINNYA) — untuk grup dropdown. */
+  regional?: string | null;
+  /** Label regional ("Sumatera Bagian Utara", "Jambi", "Jakarta", …) — header grup. */
+  regional_label?: string | null;
 }
 export interface EquipmentCategoryRef {
   key: string;

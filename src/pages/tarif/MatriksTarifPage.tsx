@@ -91,9 +91,14 @@ export function MatriksTarifPage() {
 
   useEffect(() => { setPage(1); }, [branchId, golId, isOpen, query]);
 
+  // Backend sudah urut per regional → kelompokkan berurutan via field `group`.
   const branchOptions: SelectOption[] = [
     { value: "all", label: "Semua ruas" },
-    ...branches.map((b) => ({ value: String(b.id), label: b.branch_name || b.branch_code || `#${b.id}` }))
+    ...branches.map((b) => ({
+      value: String(b.id),
+      label: b.branch_name || b.branch_code || `#${b.id}`,
+      group: b.regional_label || undefined
+    }))
   ];
 
   const from = meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1;

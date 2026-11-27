@@ -5,6 +5,10 @@ export interface TariffBranch {
   branch_code: string | null;
   branch_name: string | null;
   is_active: number | null;
+  /** Kode regional (SUMBAGUT/SUMBAGTENG/SUMBAGSEL/JKT/LAINNYA) — untuk grup dropdown. */
+  regional?: string | null;
+  /** Label regional ("Sumatera Bagian Utara", "Jakarta", "Lainnya", …) — header grup. */
+  regional_label?: string | null;
 }
 
 export interface TariffGate {

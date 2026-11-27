@@ -65,8 +65,16 @@ export function useBranchOptions() {
       .then((res) => setBranches(res.data || []))
       .catch(() => setBranches([]));
   }, []);
+  // Backend sudah urut per regional → kelompokkan berurutan via field `group`.
   const options: SelectOption[] = useMemo(
-    () => [{ value: "", label: "Semua ruas" }, ...branches.map((b) => ({ value: b.branch_code, label: b.name || b.branch_code }))],
+    () => [
+      { value: "", label: "Semua ruas" },
+      ...branches.map((b) => ({
+        value: b.branch_code,
+        label: b.name || b.branch_code,
+        group: b.regional_label || undefined
+      }))
+    ],
     [branches]
   );
   return { branches, options };
