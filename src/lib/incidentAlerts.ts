@@ -213,19 +213,24 @@ export function escalateIncident(incidentId: number, body?: { note?: string }): 
 export async function fetchIncidentThumb(thumbUrl: string | null | undefined): Promise<string | null> {
   if (!thumbUrl) return null;
   const token = getToken();
-  // thumb_url relatif (mis. /api/incident-alerts/4048/thumb) → lewat proxy.
-  // BASE_URL default "/api"; thumb_url sudah memuat prefix /api, jadi pakai apa adanya
-  // bila absolut/berawalan /api, selain itu gabungkan dengan BASE_URL.
+  // thumb_url dari backend berawalan /api (mis. /api/incident-alerts/4048/thumb).
+  // Harus mengikuti BASE_URL seperti request lain: saat FE dan backend beda origin
+  // (VITE_API_BASE_URL absolut), memakai "/api/..." apa adanya akan menuju origin FE
+  // dan ketiban SPA fallback (HTML 200, bukan JPEG). Jadi: pakai apa adanya bila
+  // absolut; selain itu buang prefix "/api" lalu gabungkan dengan BASE_URL
+  // (BASE_URL sendiri sudah memuat "/api", baik "/api" maupun "https://host/api").
   const url = /^https?:\/\//i.test(thumbUrl)
     ? thumbUrl
-    : thumbUrl.startsWith("/api/")
-      ? thumbUrl
-      : `${BASE_URL}${thumbUrl.startsWith("/") ? thumbUrl : `/${thumbUrl}`}`;
+    : `${BASE_URL}${thumbUrl.startsWith("/api/") ? thumbUrl.slice(4) : thumbUrl.startsWith("/") ? thumbUrl : `/${thumbUrl}`}`;
   try {
     const res = await fetch(url, {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined
     });
     if (!res.ok) return null;
+    // Tolak respons non-gambar (mis. SPA fallback HTML dgn status 200) agar tak
+    // membungkus HTML jadi blob gambar yang gagal di-render.
+    const contentType = res.headers.get("content-type") || "";
+    if (contentType && !contentType.toLowerCase().startsWith("image/")) return null;
     const blob = await res.blob();
     return URL.createObjectURL(blob);
   } catch {
