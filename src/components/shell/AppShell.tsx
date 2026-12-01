@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
-import { SosStrip } from "./SosStrip";
+import { IncidentToasts } from "./IncidentToasts";
 import { useTickets } from "@/context/TicketsContext";
 import styles from "./AppShell.module.css";
 
@@ -48,14 +48,14 @@ export function AppShell() {
       />
       {mobileNavOpen && <div className={styles.backdrop} onClick={() => setMobileNavOpen(false)} aria-hidden="true" />}
       <div className={styles.main}>
-        <TopBar openTickets={openTickets} onMenuClick={() => setMobileNavOpen(true)} />
-        {openTickets > 0 && <SosStrip count={openTickets} />}
+        <TopBar onMenuClick={() => setMobileNavOpen(true)} />
         <div className={fullBleed ? styles.contentFull : styles.content}>
           <div key={pathname} className="route-fade">
             <Outlet />
           </div>
         </div>
       </div>
+      <IncidentToasts />
     </div>
   );
 }

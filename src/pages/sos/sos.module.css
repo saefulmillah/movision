@@ -41,6 +41,267 @@
   font-size: 11px;
   font-weight: 600;
 }
+.worklistFilter {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.worklistRuas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.worklistRuas > * {
+  width: 100%;
+}
+.filterBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast);
+}
+.filterBtn:hover {
+  border-color: var(--line-strong);
+}
+.filterBtn[data-active] {
+  background: var(--nav-active-bg);
+  border-color: var(--st-blue);
+  color: var(--nav-active-text);
+}
+.filterCount {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+/* Warna angka jumlah kejadian per kategori. */
+.cntRed { color: var(--sem-red); }
+.cntAmber { color: var(--sem-amber); }
+.cntBlue { color: var(--st-blue); }
+.filterBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.filterBtn:disabled .filterCount {
+  color: var(--text-faint);
+}
+
+.settingsBtn,
+.filterIconBtn {
+  position: relative;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.settingsBtn:hover,
+.filterIconBtn:hover {
+  background: var(--surface-1);
+  color: var(--text);
+}
+.filterIconBtn[data-active] {
+  color: var(--st-blue);
+  background: var(--nav-active-bg);
+}
+.filterDot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sem-red);
+}
+
+/* ===== Modal filter ===== */
+.filterModal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.filterField > :last-child {
+  width: 100%;
+}
+.filterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.filterActions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.filterReset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.filterReset:hover:not(:disabled) {
+  background: var(--surface-1);
+  color: var(--text);
+}
+.filterReset:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.filterApply {
+  padding: 8px 18px;
+  border-radius: var(--r-md);
+  background: var(--st-blue);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.filterApply:hover {
+  filter: brightness(1.08);
+}
+.filterApply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: none;
+}
+.filterHint {
+  font-size: var(--fs-micro);
+  color: var(--text-faint);
+  line-height: 1.4;
+}
+.dateRange {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dateRange > :first-child,
+.dateRange > :last-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.dateSep {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  flex: none;
+}
+
+/* ===== Banner mode riwayat ===== */
+.histBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--nav-active-bg);
+  color: var(--st-blue);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.histText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.histBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  cursor: pointer;
+}
+.histBack:hover {
+  color: var(--text);
+  border-color: var(--st-blue);
+}
+.worklistPager {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+}
+.pagerBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color var(--t-fast);
+}
+.pagerBtn:hover:not(:disabled) {
+  border-color: var(--st-blue);
+}
+.pagerBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pagerInfo {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.pagerInfo b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.objTag {
+  margin-left: 8px;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  text-transform: capitalize;
+}
+
 .worklistBody {
   flex: 1 1 auto;
   min-height: 0;
@@ -49,6 +310,32 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.aidTypeIcon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-sm);
+  background: var(--nav-active-bg);
+  color: var(--st-blue);
+  flex: none;
+}
+.aidTypeIcon[data-type="macet"] { color: var(--st-amber); }
+.aidTypeIcon[data-type="berhenti"] { color: var(--sem-red); }
+.aidTypeIcon[data-type="orang"] { color: var(--sem-red); }
+.aidTypeIcon[data-type="pemeliharaan"] { color: var(--st-blue); }
+.aidFresh {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  background: rgba(91, 141, 255, 0.18);
+  color: var(--st-blue);
+}
+.ticketCard[data-fresh="true"] {
+  animation: rise 0.28s ease both, glow 1.6s ease-in-out 2;
 }
 .ticketCard {
   position: relative;

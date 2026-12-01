@@ -5,6 +5,7 @@ import App from "./App";
 import { AuthProvider } from "@/context/AuthContext";
 import { SseProvider } from "@/context/SseContext";
 import { TicketsProvider } from "@/context/TicketsContext";
+import { IncidentAlertsProvider } from "@/context/IncidentAlertsContext";
 import { BranchProvider } from "@/context/BranchContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { PresentationProvider } from "@/context/PresentationContext";
@@ -30,11 +31,13 @@ createRoot(document.getElementById("root")!).render(
               <SseProvider>
                 <BranchProvider>
                   <TicketsProvider>
-                    <PresentationProvider>
-                      <SlideThumbProvider>
-                        <App />
-                      </SlideThumbProvider>
-                    </PresentationProvider>
+                    <IncidentAlertsProvider>
+                      <PresentationProvider>
+                        <SlideThumbProvider>
+                          <App />
+                        </SlideThumbProvider>
+                      </PresentationProvider>
+                    </IncidentAlertsProvider>
                   </TicketsProvider>
                 </BranchProvider>
               </SseProvider>

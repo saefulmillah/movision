@@ -1,5 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
+import { NotificationBell } from "./NotificationBell";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useSse } from "@/context/SseContext";
@@ -8,7 +9,6 @@ import type { MenuNode } from "@/types/api";
 import styles from "./TopBar.module.css";
 
 interface TopBarProps {
-  openTickets: number;
   /** Buka drawer sidebar di layar kecil. */
   onMenuClick?: () => void;
 }
@@ -24,7 +24,7 @@ function findMenuName(nodes: MenuNode[], pathname: string): string | null {
   return null;
 }
 
-export function TopBar({ openTickets, onMenuClick }: TopBarProps) {
+export function TopBar({ onMenuClick }: TopBarProps) {
   const { theme, toggleTheme } = useTheme();
   const { menus } = useAuth();
   const { status: sseStatus } = useSse();
@@ -70,10 +70,7 @@ export function TopBar({ openTickets, onMenuClick }: TopBarProps) {
         <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
       </button>
 
-      <button className={styles.iconBtn} title="Notifikasi" aria-label="Notifikasi" type="button">
-        <Icon name="bell" size={17} />
-        {openTickets > 0 && <span className={styles.notifBadge}>{openTickets}</span>}
-      </button>
+      <NotificationBell />
     </header>
   );
 }

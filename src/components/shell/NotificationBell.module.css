@@ -1,0 +1,208 @@
+.bellBtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-lg);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.bellBtn:hover,
+.bellBtn[data-state="open"] {
+  background: var(--surface-1);
+  color: var(--text);
+}
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--sem-red);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.panel {
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  /* Latar SOLID (surface-1) — surface-2 bersifat transparan sehingga panel
+     mengambang jadi tembus pandang di atas konten. */
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg, 0 16px 44px rgba(0, 0, 0, 0.4));
+  overflow: hidden;
+  z-index: 1300;
+  animation: nbIn 0.15s ease both;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.headTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+.headSub {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.body {
+  max-height: min(60vh, 440px);
+  overflow-y: auto;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 34px 16px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.section {
+  padding: 8px 8px 10px;
+}
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+.sectionCount {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  color: var(--text-faint);
+}
+.dotRed,
+.dotBlue {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+}
+.dotRed { background: var(--sem-red); }
+.dotBlue { background: var(--st-blue); }
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 8px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  outline: none;
+}
+.item[data-highlighted] {
+  background: var(--nav-active-bg);
+}
+.itemIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-md);
+  flex: none;
+}
+.sosIcon {
+  background: rgba(244, 63, 94, 0.14);
+  color: var(--sem-red);
+}
+.aiIcon {
+  background: var(--nav-active-bg);
+  color: var(--st-blue);
+}
+.aiIcon[data-type="macet"] { color: var(--st-amber); }
+.aiIcon[data-type="berhenti"],
+.aiIcon[data-type="orang"] { color: var(--sem-red); }
+
+.itemBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.itemTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.itemNo {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  color: var(--text-faint);
+}
+.objTag {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--nav-active-bg);
+  border: 1px solid var(--line);
+  text-transform: capitalize;
+}
+.itemMeta {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moreHint {
+  padding: 6px 10px 2px;
+  font-size: var(--fs-micro);
+  color: var(--text-faint);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--st-blue);
+  cursor: pointer;
+  outline: none;
+}
+.footer[data-highlighted] {
+  background: var(--nav-active-bg);
+}
+
+@keyframes nbIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

@@ -1,0 +1,297 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  height: 100%;
+  min-height: 0;
+}
+
+/* ============ Header ============ */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.headMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.headIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-lg);
+  background: var(--nav-active-bg);
+  color: var(--st-blue);
+  flex: none;
+}
+.headTitle {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+.headSub {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+.conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.connDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+}
+.dotOpen {
+  background: var(--sem-green);
+  animation: aidPulse 1.8s infinite;
+}
+.dotConnecting {
+  background: var(--sem-amber);
+  animation: aidBlink 1s infinite;
+}
+.dotClosed {
+  background: var(--text-faint);
+}
+
+/* ============ Grid ============ */
+.grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--sp-4);
+  align-content: start;
+  align-items: start;
+  /* Track baris di-size ke konten kartu. Dengan `auto`, kontribusi min-content
+     kartu flex-column menyusut ~0 → track kolaps & kartu bertumpuk; max-content
+     memaksa track mengikuti tinggi kartu penuh. */
+  grid-auto-rows: max-content;
+  padding-bottom: 4px;
+}
+.skeleton {
+  height: 230px;
+  border-radius: var(--r-2xl);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  animation: aidShimmer 1.3s ease-in-out infinite;
+}
+
+/* ============ Kartu ============ */
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2xl);
+  overflow: hidden;
+  animation: aidRise 0.3s ease both;
+  transition: border-color var(--t-fast);
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.card[data-fresh] {
+  border-color: var(--st-blue);
+  animation: aidRise 0.3s ease both, aidGlow 1.6s ease-in-out 2;
+}
+
+.thumb {
+  position: relative;
+  width: 100%;
+  /* Rasio 16:9 via padding-top (bukan aspect-ratio): persen dihitung dari lebar
+     kolom grid yang pasti, sehingga tinggi thumb ikut menyumbang tinggi track
+     grid — aspect-ratio di sini membuat track grid kolaps & kartu bertumpuk. */
+  padding-top: 56.25%;
+  background: linear-gradient(135deg, var(--tile-1), var(--tile-2));
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.thumbPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on-scrim-dim);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 14px 14px;
+}
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.typeIcon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-md);
+  background: var(--nav-active-bg);
+  color: var(--st-blue);
+  flex: none;
+}
+.typeIcon[data-type="macet"] {
+  color: var(--st-amber);
+}
+.typeIcon[data-type="berhenti"] {
+  color: var(--st-red, var(--sem-red));
+}
+.typeIcon[data-type="orang"] {
+  color: var(--st-red, var(--sem-red));
+}
+.typeIcon[data-type="pemeliharaan"] {
+  color: var(--st-blue);
+}
+.cardTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.freshTag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  background: rgba(91, 141, 255, 0.18);
+  color: var(--st-blue);
+  flex: none;
+}
+.cardType {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+.reasonChip {
+  font-size: var(--fs-micro);
+  color: var(--text-dim);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+}
+.cardFoot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.conf {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.confGreen {
+  color: var(--sem-green);
+}
+.confAmber {
+  color: var(--sem-amber);
+}
+.confRed {
+  color: var(--sem-red);
+}
+.confGray {
+  color: var(--text-muted);
+}
+.footMuted {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.streamBtn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--st-blue);
+  background: var(--nav-active-bg);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: border-color var(--t-fast);
+}
+.streamBtn:hover {
+  border-color: var(--st-blue);
+}
+
+/* ============ Modal stream ============ */
+.streamModal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.streamMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Keyframes lokal (CSS Modules meng-hash referensi animasi → definisikan per-file). */
+@keyframes aidRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes aidBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes aidPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); } 50% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0); } }
+@keyframes aidGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(91, 141, 255, 0); } 50% { box-shadow: 0 0 10px 1px rgba(91, 141, 255, 0.45); } }
+@keyframes aidShimmer { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.85; } }

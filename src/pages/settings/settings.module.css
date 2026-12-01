@@ -88,6 +88,56 @@
   display: flex;
   justify-content: flex-end;
 }
+.rowControlWide {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.rowControlWide > :nth-child(2) {
+  min-width: 150px;
+}
+.subHead {
+  margin: 18px 0 2px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.inlineIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-sm);
+  background: var(--nav-active-bg);
+  color: var(--st-blue);
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.inlineIcon[data-type="macet"] { color: var(--st-amber); }
+.inlineIcon[data-type="berhenti"] { color: var(--sem-red); }
+.inlineIcon[data-type="orang"] { color: var(--sem-red); }
+.inlineIcon[data-type="pemeliharaan"] { color: var(--st-blue); }
+.previewBtn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  background: var(--nav-active-bg);
+  color: var(--st-blue);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color var(--t-fast);
+}
+.previewBtn:hover:not(:disabled) { border-color: var(--st-blue); }
+.previewBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 .readonly {
   font-size: var(--fs-sm);
   color: var(--text-dim);

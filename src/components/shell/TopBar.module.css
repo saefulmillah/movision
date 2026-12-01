@@ -144,6 +144,17 @@
   font-weight: 600;
 }
 
+.notifTip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.notifTip b {
+  font-family: var(--font-mono);
+}
+
 /* ============================================================
    Responsif — kondensasi topbar di layar kecil.
    ============================================================ */

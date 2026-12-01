@@ -7,6 +7,7 @@ import { roleLabel } from "@/constants/rbac";
 import { ACCENTS, DEFAULT_SETTINGS, applySettings, loadSettings, saveSettings } from "@/lib/settings";
 import type { AppSettings } from "@/lib/settings";
 import { BASE_URL } from "@/lib/api";
+import { IncidentNotifRows } from "./IncidentNotifRows";
 import styles from "./settings.module.css";
 
 type BoolKey = { [K in keyof AppSettings]: AppSettings[K] extends boolean ? K : never }[keyof AppSettings];
@@ -130,6 +131,8 @@ export function SettingsPage() {
                 <ToggleRow label="Popup otomatis" desc="Buka worklist saat tiket baru masuk." value={settings.autoPopup} onChange={(v) => setBool("autoPopup", v)} />
                 <ToggleRow label="Notifikasi gerbang bermasalah" desc="Beri tahu saat gerbang error/offline." value={settings.gateNotif} onChange={(v) => setBool("gateNotif", v)} />
                 <ToggleRow label="Notifikasi WIM offline" desc="Beri tahu saat site WIM terputus." value={settings.wimNotif} onChange={(v) => setBool("wimNotif", v)} />
+                <div className={styles.subHead}>Notifikasi Insiden AI</div>
+                <IncidentNotifRows />
               </>
             )}
 

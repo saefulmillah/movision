@@ -14,6 +14,7 @@ import { ObservasiPage } from "@/pages/arus/ObservasiPage";
 import { SetelanArusPage } from "@/pages/arus/SetelanArusPage";
 import { SosPage } from "@/pages/sos/SosPage";
 import { EvaluasiSosPage } from "@/pages/sos/EvaluasiSosPage";
+import { InsidenAiPage } from "@/pages/insiden-ai/InsidenAiPage";
 import { NewsPage } from "@/pages/news/NewsPage";
 import { IncidentPage } from "@/pages/incident/IncidentPage";
 import { FeedbackPage } from "@/pages/feedback/FeedbackPage";
@@ -82,6 +83,10 @@ export default function App() {
         <Route
           path="/sos/evaluasi"
           element={<RequirePermission permission="sos.ticket.view"><EvaluasiSosPage /></RequirePermission>}
+        />
+        <Route
+          path="/insiden-ai"
+          element={<RequirePermission permission="incident.alert.view"><InsidenAiPage /></RequirePermission>}
         />
         <Route path="/berita" element={<NewsPage />} />
         <Route path="/incident" element={<IncidentPage />} />

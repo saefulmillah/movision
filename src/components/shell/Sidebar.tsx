@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/context/AuthContext";
+import { useIncidentAlerts } from "@/context/IncidentAlertsContext";
 import type { MenuNode } from "@/types/api";
 import movisionMark from "@/assets/presentation/movision-mark.webp";
 import styles from "./Sidebar.module.css";
@@ -54,7 +55,11 @@ function readStoredGroups(): Record<string, boolean> {
 
 export function Sidebar({ open, onToggle, openTickets, mobileOpen = false, onMobileClose }: SidebarProps) {
   const { menus, capability, logout } = useAuth();
+  const { count: aiCount } = useIncidentAlerts();
   const location = useLocation();
+
+  // Badge menu SOS = tiket SOS aktif + insiden AI belum divalidasi.
+  const sosBadge = openTickets + aiCount;
 
   // State buka/tutup per grup (multi-buka), dipersist di localStorage.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(readStoredGroups);
@@ -86,7 +91,7 @@ export function Sidebar({ open, onToggle, openTickets, mobileOpen = false, onMob
 
   const renderLeaf = (item: MenuNode, sub: boolean) => {
     const isSos = item.route_path === "/sos";
-    const badge = isSos && openTickets > 0 ? openTickets : 0;
+    const badge = isSos && sosBadge > 0 ? sosBadge : 0;
     return (
       <NavLink
         key={item.id}
@@ -108,7 +113,7 @@ export function Sidebar({ open, onToggle, openTickets, mobileOpen = false, onMob
     const code = node.menu_code;
     const isOpen = Boolean(openGroups[code]);
     const hasActiveChild = node.children!.some((child) => routeIsActive(location.pathname, child.route_path));
-    const badge = groupBadge(node, openTickets);
+    const badge = groupBadge(node, sosBadge);
 
     return (
       <div key={node.id} className={styles.group} data-open={isOpen}>

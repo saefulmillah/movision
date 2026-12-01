@@ -2,9 +2,12 @@ import { Icon } from "@/components/ui/Icon";
 import { KpiCard } from "@/components/dashboard/KpiCard";
 import { GateAlertsCard } from "@/components/dashboard/GateAlertsCard";
 import { SosActiveCard } from "@/components/dashboard/SosActiveCard";
+import { IncidentAiCard } from "@/components/dashboard/IncidentAiCard";
 import { ActivityFeedCard } from "@/components/dashboard/ActivityFeedCard";
 import { MiniMapCard } from "@/components/dashboard/MiniMapCard";
 import { useTickets } from "@/context/TicketsContext";
+import { useIncidentAlerts } from "@/context/IncidentAlertsContext";
+import { useAuth } from "@/context/AuthContext";
 import { usePolling } from "@/lib/usePolling";
 import { fetchMonitoringSummary } from "@/lib/monitoring";
 import styles from "./DashboardPage.module.css";
@@ -12,6 +15,9 @@ import styles from "./DashboardPage.module.css";
 export function DashboardPage() {
   const { data, loading, error } = usePolling(fetchMonitoringSummary, 30000);
   const { openCount } = useTickets();
+  const { count: aiCount } = useIncidentAlerts();
+  const { hasPermission } = useAuth();
+  const canViewAi = hasPermission("incident.alert.view");
   const s = data;
 
   return (
@@ -58,6 +64,16 @@ export function DashboardPage() {
           hint="insiden butuh penanganan"
           loading={false}
         />
+        {canViewAi && (
+          <KpiCard
+            label="Insiden AI"
+            icon="scan-eye"
+            tone="blue"
+            value={aiCount}
+            hint="deteksi CCTV realtime"
+            loading={false}
+          />
+        )}
         <KpiCard
           label="Kendaraan Live"
           icon="truck"
@@ -85,6 +101,11 @@ export function DashboardPage() {
           <div className={styles.rightCard}>
             <SosActiveCard />
           </div>
+          {canViewAi && (
+            <div className={styles.rightCard}>
+              <IncidentAiCard />
+            </div>
+          )}
           <div className={styles.rightCard}>
             <ActivityFeedCard />
           </div>
