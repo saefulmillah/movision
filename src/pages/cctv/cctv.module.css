@@ -341,6 +341,39 @@
   letter-spacing: 1px;
 }
 
+/* ============================================================
+   Responsif — layar kecil: daftar kamera di atas (tinggi terbatas),
+   grid kamera 1 kolom di bawah; halaman menggulir vertikal.
+   (Mode layar penuh tetap memakai drawer-nya sendiri.)
+   ============================================================ */
+@media (max-width: 860px) {
+  .page:not([data-full="true"]) {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .page:not([data-full="true"]) .listPanel {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    max-height: 38vh;
+  }
+  .page:not([data-full="true"]) .gridWrap {
+    overflow: visible;
+    padding: 12px;
+  }
+  .page:not([data-full="true"]) .grid {
+    grid-template-columns: 1fr;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    padding: 10px 12px;
+  }
+  .tbBranch {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+}
+
 /* Keyframes lokal (CSS Modules meng-hash referensi animasi; definisi lokal agar cocok). */
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @keyframes pulse { 0% { transform: scale(1); opacity: 0.9; } 70% { transform: scale(1.9); opacity: 0; } 100% { opacity: 0; } }

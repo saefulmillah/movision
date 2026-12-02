@@ -615,6 +615,35 @@
   background: var(--line);
 }
 
+/* ============================================================
+   Responsif — layar kecil: 3 kolom (layer | peta | detail) menjadi
+   bertumpuk. Peta diberi tinggi tetap (parent .mapHost absolut butuh
+   tinggi), panel layer & detail dibatasi + scroll internal; halaman
+   menggulir vertikal. Mode layar penuh memakai drawer-nya sendiri.
+   ============================================================ */
+@media (max-width: 860px) {
+  .page:not([data-full="true"]) {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+  .page:not([data-full="true"]) .layerPanel {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    max-height: 36vh;
+  }
+  .page:not([data-full="true"]) .canvas {
+    height: 58vh;
+    min-height: 340px;
+  }
+  .page:not([data-full="true"]) .rightPanel {
+    border-left: none;
+    border-top: 1px solid var(--line);
+    max-height: 60vh;
+  }
+}
+
 /* Keyframes lokal (CSS Modules meng-hash referensi animasi; definisi lokal agar cocok). */
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @keyframes pulse { 0% { transform: scale(1); opacity: 0.9; } 70% { transform: scale(1.9); opacity: 0; } 100% { opacity: 0; } }

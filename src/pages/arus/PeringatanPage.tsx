@@ -54,7 +54,7 @@ export function PeringatanPage() {
       </div>
 
       <Hint style={{ margin: "0 0 4px" }}>Daftar di kiri urut dari paling serius. Pilih gerbang untuk melihat detail dan kamera CCTV-nya. Semua masih dugaan — pastikan lewat kamera.</Hint>
-      <div className={styles.body} style={{ display: "grid", gridTemplateColumns: "minmax(280px, 360px) 1fr", gap: "var(--sp-4)", minHeight: 0 }}>
+      <div className={styles.splitBody}>
         {/* Daftar peringatan */}
         <div className={styles.tableCard} style={{ overflow: "auto", padding: 8 }}>
           {error && !data ? (

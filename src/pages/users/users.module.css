@@ -340,6 +340,40 @@
   color: var(--sem-red);
 }
 
+/* ============================================================
+   Responsif — layar kecil: header membungkus, tabel/ panel bertumpuk,
+   tabel lebar digulir mendatar (kolom tak gepeng/terpotong).
+   ============================================================ */
+@media (max-width: 860px) {
+  .body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .tableCard {
+    flex: none;
+    min-height: 60vh;
+  }
+}
+@media (max-width: 640px) {
+  .header {
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+  .search {
+    width: 100%;
+  }
+  .tableScroll {
+    overflow-x: auto;
+  }
+  .thead,
+  .trow {
+    min-width: 620px;
+  }
+  .tableCard {
+    min-height: 54vh;
+  }
+}
+
 /* Keyframes lokal (CSS Modules meng-hash referensi animasi; definisi lokal agar cocok). */
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @keyframes pulse { 0% { transform: scale(1); opacity: 0.9; } 70% { transform: scale(1.9); opacity: 0; } 100% { opacity: 0; } }

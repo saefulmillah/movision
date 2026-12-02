@@ -430,6 +430,38 @@
   color: var(--text-faint);
 }
 
+/* ============================================================
+   Responsif — layar kecil: worklist & detail bertumpuk (1 kolom).
+   Halaman SOS berada di dalam .content (bisa menggulir), jadi grid
+   diubah jadi tinggi otomatis; worklist dibatasi tingginya dengan
+   scroll internal agar detail di bawahnya tetap terjangkau.
+   ============================================================ */
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100%;
+    gap: var(--sp-4);
+  }
+  .worklist {
+    max-height: 62vh;
+  }
+  .cardsRow {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .worklist {
+    max-height: 56vh;
+  }
+  .dActions {
+    flex-wrap: wrap;
+  }
+  .dActions > * {
+    flex: 1 1 auto;
+  }
+}
+
 /* ============ Detail ============ */
 .detail {
   min-width: 0;

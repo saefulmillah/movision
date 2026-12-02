@@ -41,6 +41,18 @@
 .pageFlow .tableScroll {
   overflow-y: visible;
 }
+/* Layout daftar + detail berdampingan (mis. Peringatan Arus). Dipindah dari
+   inline style agar bisa dibuat bertumpuk di layar kecil (media query di bawah). */
+.splitBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: var(--sp-4);
+}
+.pageFlow .splitBody {
+  flex: none;
+}
 .tableCard {
   flex: 1 1 auto;
   min-width: 0;
@@ -466,6 +478,10 @@
     flex-direction: column;
     overflow-y: auto;
   }
+  /* Daftar + detail berdampingan menjadi bertumpuk. */
+  .splitBody {
+    grid-template-columns: 1fr;
+  }
   /* Beri tinggi tetap agar tabel tak kolaps saat panel detail tampil. */
   .tableCard {
     flex: none;
@@ -493,6 +509,14 @@
   }
   .tableCard {
     min-height: 54vh;
+  }
+  /* Tabel lebar: gulir mendatar daripada kolom gepeng/terpotong. */
+  .tableScroll {
+    overflow-x: auto;
+  }
+  .thead,
+  .trow {
+    min-width: 560px;
   }
   /* Footer aksi detail menumpuk bila sempit. */
   .detailFooter {
