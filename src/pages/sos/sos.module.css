@@ -394,6 +394,42 @@
   gap: 6px;
 }
 
+/* Kartu AID dengan thumbnail: thumb kiri + konten kanan. */
+.aidCardRow {
+  display: flex;
+  gap: 11px;
+  align-items: stretch;
+}
+.aidCardMain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.aidThumb {
+  position: relative;
+  flex: none;
+  width: 84px;
+  height: 63px; /* 4:3 kompak */
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--tile-1), var(--tile-2));
+  border: 1px solid var(--line);
+}
+.aidThumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.aidThumbPh {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-faint);
+}
+
 /* ============ Detail ============ */
 .detail {
   min-width: 0;

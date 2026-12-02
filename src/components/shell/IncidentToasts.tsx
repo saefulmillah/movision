@@ -5,8 +5,27 @@ import { usePresentation } from "@/context/PresentationContext";
 import { useAlertSound } from "@/lib/useAlertSound";
 import { useIncidentNotifPrefs, soundUrl } from "@/lib/incidentNotifPrefs";
 import { confidencePercent, detectedLabel, incidentTypeIcon, incidentTypeLabel } from "@/lib/incidentAlerts";
+import type { IncidentAlert } from "@/lib/incidentAlerts";
+import { useIncidentThumb } from "@/lib/useIncidentThumb";
 import { formatRelative } from "@/lib/format";
 import styles from "./IncidentToasts.module.css";
+
+/** Thumbnail kecil deteksi untuk toast; fallback ke ikon jenis bila tak ada. */
+function ToastThumb({ a }: { a: IncidentAlert }) {
+  const { src } = useIncidentThumb(a.thumb_url, a.has_thumb);
+  if (src) {
+    return (
+      <span className={styles.thumb}>
+        <img src={src} alt={incidentTypeLabel(a.type)} />
+      </span>
+    );
+  }
+  return (
+    <span className={styles.icon}>
+      <Icon name={incidentTypeIcon(a.type)} size={16} />
+    </span>
+  );
+}
 
 const VISIBLE = 5;
 
@@ -59,9 +78,7 @@ export function IncidentToasts() {
         const place = Array.from(new Set([a.ruas, a.branch_name].filter(Boolean))).join(" · ");
         return (
           <div key={a.incident_id} className={styles.toast} data-type={a.type}>
-            <span className={styles.icon}>
-              <Icon name={incidentTypeIcon(a.type)} size={16} />
-            </span>
+            <ToastThumb a={a} />
             <div className={styles.body} onClick={() => open(a.incident_id)}>
               <div className={styles.titleRow}>
                 <span className={styles.title}>

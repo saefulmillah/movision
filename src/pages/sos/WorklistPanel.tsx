@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Icon, Input, Modal, Select, StatusPill } from "@/components/ui";
+import { useIncidentThumb } from "@/lib/useIncidentThumb";
 import type { SelectOption } from "@/components/ui";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TICKET_STATUS } from "@/types/sos";
@@ -121,37 +122,58 @@ function SosNewCard({ s, selected, onSelect }: { s: SosAlert; selected: boolean;
   );
 }
 
+/** Thumbnail kecil deteksi AI untuk kartu worklist (ber-auth → object URL). */
+function AidCardThumb({ a }: { a: IncidentAlert }) {
+  const { src, failed } = useIncidentThumb(a.thumb_url, a.has_thumb);
+  return (
+    <div className={styles.aidThumb}>
+      {src ? (
+        <img src={src} alt={incidentTypeLabel(a.type)} />
+      ) : (
+        <span className={styles.aidThumbPh}>
+          <Icon name={failed ? "image-off" : "image"} size={18} />
+        </span>
+      )}
+    </div>
+  );
+}
+
 function AidCard({ a, selected, fresh, onSelect }: { a: IncidentAlert; selected: boolean; fresh: boolean; onSelect: () => void }) {
   const pct = confidencePercent(a.confidence);
   const obj = detectedLabel(a);
   const place = Array.from(new Set([a.ruas, a.branch_name].filter(Boolean))).join(" · ");
   return (
     <div className={styles.ticketCard} data-selected={selected || undefined} data-fresh={fresh || undefined} onClick={onSelect}>
-      <div className={styles.ticketTop}>
-        <span className={styles.aidTypeIcon} data-type={a.type}>
-          <Icon name={incidentTypeIcon(a.type)} size={13} />
-        </span>
-        <span className={styles.ticketNo}>#{a.incident_id}</span>
-        <span style={{ marginLeft: "auto", display: "inline-flex", gap: 6, alignItems: "center" }}>
-          {fresh && <span className={styles.aidFresh}>BARU</span>}
-          <StatusPill label="AID" tone="blue" />
-        </span>
-      </div>
-      <div className={styles.ticketType}>
-        {incidentTypeLabel(a.type)}
-        {obj && <span className={styles.objTag}>{obj}</span>}
-      </div>
-      <div className={styles.ticketMeta}>{place || "—"}</div>
-      <div className={styles.ticketProgress}>
-        {pct != null && (
-          <>
-            <Icon name="gauge" size={13} />
-            {pct}%
-            <span style={{ opacity: 0.4 }}>·</span>
-          </>
-        )}
-        <Icon name="clock" size={13} />
-        {formatRelative(a.started_at) || "—"}
+      <div className={styles.aidCardRow}>
+        <AidCardThumb a={a} />
+        <div className={styles.aidCardMain}>
+          <div className={styles.ticketTop}>
+            <span className={styles.aidTypeIcon} data-type={a.type}>
+              <Icon name={incidentTypeIcon(a.type)} size={13} />
+            </span>
+            <span className={styles.ticketNo}>#{a.incident_id}</span>
+            <span style={{ marginLeft: "auto", display: "inline-flex", gap: 6, alignItems: "center" }}>
+              {fresh && <span className={styles.aidFresh}>BARU</span>}
+              <StatusPill label="AID" tone="blue" />
+            </span>
+          </div>
+          <div className={styles.ticketType}>
+            {incidentTypeLabel(a.type)}
+            {obj && <span className={styles.objTag}>{obj}</span>}
+          </div>
+          <div className={styles.ticketMeta}>{place || "—"}</div>
+          <div className={styles.ticketProgress}>
+            {pct != null && (
+              <>
+                <Icon name="gauge" size={13} />
+                {pct}%
+                <span style={{ opacity: 0.4 }}>·</span>
+              </>
+            )}
+            <Icon name="clock" size={13} />
+            {formatRelative(a.started_at) || "—"}
+          </div>
+        </div>
       </div>
     </div>
   );
