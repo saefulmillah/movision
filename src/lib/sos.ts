@@ -14,8 +14,10 @@ export function fetchTicketTimeline(ticketNo: string): Promise<TimelineEntry[]> 
   return api.get<TimelineEntry[]>(`/sos-tickets/${encodeURIComponent(ticketNo)}/timeline`);
 }
 
-export function confirmArrival(ticketNo: string): Promise<unknown> {
-  return api.post(`/sos-tickets/${encodeURIComponent(ticketNo)}/confirm-arrival`);
+/** Konfirmasi kedatangan unit responder. Backend mewajibkan vehicle_id
+ *  (kendaraan yang tiba — dari kandidat smart-response). */
+export function confirmArrival(ticketNo: string, vehicleId: number): Promise<unknown> {
+  return api.post(`/sos-tickets/${encodeURIComponent(ticketNo)}/confirm-arrival`, { vehicle_id: vehicleId });
 }
 
 export function completeTicket(ticketNo: string, note?: string): Promise<unknown> {

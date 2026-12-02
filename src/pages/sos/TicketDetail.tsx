@@ -33,10 +33,20 @@ export function TicketDetail({ ticketNo, onChanged }: TicketDetailProps) {
     [timelineQ.data]
   );
 
-  async function doConfirm() {
+  // Kandidat utama (default untuk tombol konfirmasi di header).
+  const primaryCandidate = useMemo(
+    () => candidates.find((c) => c.is_primary) ?? candidates[0] ?? null,
+    [candidates]
+  );
+
+  async function doConfirm(vehicleId?: number) {
+    if (!vehicleId) {
+      toast.error("Belum ada kandidat kendaraan", "Konfirmasi memerlukan unit responder dari smart-response.");
+      return;
+    }
     setBusy("confirm");
     try {
-      await confirmArrival(ticketNo);
+      await confirmArrival(ticketNo, vehicleId);
       toast.success("Kedatangan dikonfirmasi");
       detailQ.refresh();
       timelineQ.refresh();
@@ -91,7 +101,13 @@ export function TicketDetail({ ticketNo, onChanged }: TicketDetailProps) {
           {detail.created_at && <span><Icon name="activity" size={13} /> {formatTime(detail.created_at)}</span>}
         </div>
         <div className={styles.dActions}>
-          <Button variant="secondary" icon="check" onClick={doConfirm} disabled={busy !== "" || completed}>
+          <Button
+            variant="secondary"
+            icon="check"
+            onClick={() => doConfirm(primaryCandidate?.vehicle_id)}
+            disabled={busy !== "" || completed || !primaryCandidate}
+            title={!primaryCandidate ? "Belum ada kandidat kendaraan" : undefined}
+          >
             {busy === "confirm" ? "Memproses…" : "Konfirmasi Kedatangan"}
           </Button>
           <Button variant="primary" icon="shield-check" onClick={doComplete} disabled={busy !== "" || completed}>
@@ -159,6 +175,16 @@ export function TicketDetail({ ticketNo, onChanged }: TicketDetailProps) {
                   <div className={`${styles.confValue} ${confClass[conf.cls]}`}>{conf.display}</div>
                   <div className={styles.confLabel}>confidence</div>
                 </span>
+                <Button
+                  variant={c.arrival_confirmed_at ? "ghost" : "secondary"}
+                  size="sm"
+                  icon="check"
+                  onClick={() => doConfirm(c.vehicle_id)}
+                  disabled={busy !== "" || completed || !!c.arrival_confirmed_at}
+                  title={c.arrival_confirmed_at ? "Sudah dikonfirmasi tiba" : "Konfirmasi unit ini tiba"}
+                >
+                  {c.arrival_confirmed_at ? "Tiba" : "Konfirmasi"}
+                </Button>
               </div>
             );
           })

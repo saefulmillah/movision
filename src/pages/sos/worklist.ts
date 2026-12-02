@@ -53,7 +53,15 @@ export function buildWorkItems(
       alert: a
     }))
   ];
-  return items.sort((x, y) => y.at - x.at);
+  // Prioritas tampil: SOS baru (menunggu dispatch) selalu paling atas, lalu
+  // tiket SOS aktif, lalu insiden AI; di dalam tiap grup, terbaru di atas.
+  return items.sort((x, y) => prio(x) - prio(y) || y.at - x.at);
+}
+
+function prio(i: WorkItem): number {
+  if (i.source === "sosnew") return 0;
+  if (i.source === "sos") return 1;
+  return 2;
 }
 
 /**

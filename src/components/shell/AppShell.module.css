@@ -63,3 +63,22 @@
     opacity: 0;
   }
 }
+
+/* Dok notifikasi (pojok kanan atas): tumpuk SOS di atas insiden AI, tak saling tindih. */
+.toastDock {
+  position: fixed;
+  top: 68px;
+  right: 16px;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.toastDock > * {
+  pointer-events: auto;
+}
+@media (max-width: 640px) {
+  .toastDock { left: 16px; right: 16px; }
+}

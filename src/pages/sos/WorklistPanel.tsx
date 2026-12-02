@@ -95,7 +95,7 @@ function SosNewCard({ s, selected, onSelect }: { s: SosAlert; selected: boolean;
     <div
       className={styles.ticketCard}
       data-selected={selected || undefined}
-      data-fresh
+      data-kind="sosnew"
       onClick={onSelect}
     >
       <div className={styles.ticketTop}>

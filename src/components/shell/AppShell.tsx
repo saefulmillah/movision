@@ -56,8 +56,10 @@ export function AppShell() {
           </div>
         </div>
       </div>
-      <IncidentToasts />
-      <SosToasts />
+      <div className={styles.toastDock}>
+        <SosToasts />
+        <IncidentToasts />
+      </div>
     </div>
   );
 }

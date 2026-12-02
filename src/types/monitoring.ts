@@ -75,6 +75,8 @@ export interface SosTicket {
     branch_id?: number;
     branch_name?: string;
     location?: string;
+    latitude?: number;
+    longitude?: number;
     lat?: number;
     lng?: number;
     [key: string]: unknown;

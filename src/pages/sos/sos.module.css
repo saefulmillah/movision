@@ -661,3 +661,25 @@
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes slideInRight { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: none; } }
 
+
+/* Kartu SOS baru (menunggu dispatch): gradasi merah + aksen merah, prioritas. */
+.ticketCard[data-kind="sosnew"] {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--sem-red) 16%, var(--surface-1)) 0%, var(--surface-1) 58%);
+  border-color: color-mix(in srgb, var(--sem-red) 34%, var(--line));
+  animation: rise 0.28s ease both, glow 1.6s ease-in-out 2;
+}
+.ticketCard[data-kind="sosnew"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--sem-red);
+}
+.ticketCard[data-kind="sosnew"][data-selected="true"] {
+  border-color: var(--sem-red);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--sem-red) 24%, var(--surface-1)) 0%, var(--surface-1) 55%);
+}
+.ticketCard[data-kind="sosnew"][data-selected="true"]::before { background: var(--sem-red); }

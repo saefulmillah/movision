@@ -262,8 +262,9 @@ export function gateLocToPoint(g: GateLocation): MapPoint | null {
 
 /* ---- SOS ---- */
 export function sosToPoint(t: SosTicket): MapPoint | null {
-  const lat = t.sos?.lat;
-  const lng = t.sos?.lng;
+  // Data tiket memakai latitude/longitude (fallback lat/lng utk bentuk lama).
+  const lat = t.sos?.latitude ?? t.sos?.lat;
+  const lng = t.sos?.longitude ?? t.sos?.lng;
   if (!lat || !lng) return null;
   return {
     id: `sos-${t.ticket_no}`,
@@ -306,8 +307,8 @@ export function sosToItem(t: SosTicket): ListItem {
     title: `${t.ticket_no} · ${t.incident_type || "SOS"}`,
     desc: (t.sos?.location as string) || t.sos?.branch_name || "",
     status: "sos",
-    lat: t.sos?.lat,
-    lng: t.sos?.lng,
+    lat: t.sos?.latitude ?? t.sos?.lat,
+    lng: t.sos?.longitude ?? t.sos?.lng,
     raw: t
   };
 }

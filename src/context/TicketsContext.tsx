@@ -61,9 +61,13 @@ export function TicketsProvider({ children }: { children: ReactNode }) {
     if (authStatus !== "authenticated") return;
     return subscribe((msg) => {
       if (msg.event === "snapshot") {
-        const p = msg.data as { sos_tickets?: SosTicket[]; sos?: SosTicket[] };
-        const next = p?.sos_tickets ?? p?.sos;
-        if (Array.isArray(next)) setTickets(next);
+        // HANYA pakai daftar tiket bila snapshot memang membawanya. Snapshot
+        // map-events membawa `sos` (SOS MENTAH: sos_id/latitude, tanpa ticket_no)
+        // yang BUKAN tiket — jangan dijadikan tickets (dulu bikin "undefined" di
+        // peta & worklist). Tanpa sos_tickets, ambil ulang dari /sos-tickets/open.
+        const p = msg.data as { sos_tickets?: SosTicket[] };
+        if (Array.isArray(p?.sos_tickets)) setTickets(p.sos_tickets);
+        else void refresh();
       } else if (msg.event.startsWith("sos") || msg.event.startsWith("alert")) {
         void refresh();
       }

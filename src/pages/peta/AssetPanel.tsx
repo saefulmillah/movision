@@ -59,12 +59,17 @@ function attributes(key: LayerKey | null, raw: Record<string, unknown>): [string
       push("Ruas", raw.branch_name);
       push("Status", raw.movement_status);
       break;
-    case "sos":
+    case "sos": {
+      const s = (raw.sos as Record<string, unknown>) ?? {};
+      const slat = s.latitude ?? s.lat;
+      const slng = s.longitude ?? s.lng;
       push("Tiket", raw.ticket_no);
       push("Jenis", raw.incident_type);
-      push("Lokasi", (raw.sos as Record<string, unknown>)?.location);
-      push("Ruas", (raw.sos as Record<string, unknown>)?.branch_name);
+      push("Lokasi", s.location);
+      push("Ruas", s.branch_name);
+      push("Koordinat", slat != null && slng != null ? `${slat}, ${slng}` : "");
       break;
+    }
     case "fo":
       push("Kode", raw.edge_code);
       push("Tipe", raw.connection_type);

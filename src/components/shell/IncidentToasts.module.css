@@ -1,8 +1,5 @@
+/* Di-dok oleh AppShell (.toastDock) — posisi & stacking ditangani dok. */
 .wrap {
-  position: fixed;
-  top: 68px;
-  right: 16px;
-  z-index: 1200;
   width: 330px;
   max-width: calc(100vw - 32px);
   display: flex;
@@ -57,6 +54,18 @@
 .toast[data-type="berhenti"] { border-left-color: var(--sem-red); }
 .toast[data-type="orang"] { border-left-color: var(--sem-red); }
 .toast[data-type="pemeliharaan"] { border-left-color: var(--st-blue); }
+
+/* SOS darurat: gradasi merah + aksen merah (prioritas tertinggi). */
+.toast[data-type="sos"] {
+  border-left-color: var(--sem-red);
+  border-color: color-mix(in srgb, var(--sem-red) 38%, var(--line));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--sem-red) 20%, var(--surface-2)) 0%, var(--surface-2) 62%);
+}
+.toast[data-type="sos"] .icon {
+  color: #fff;
+  background: var(--sem-red);
+}
+.toast[data-type="sos"] .review { color: var(--sem-red); }
 
 .icon {
   display: grid;
@@ -168,5 +177,5 @@
 @keyframes itSlideIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 640px) {
-  .wrap { left: 16px; right: 16px; width: auto; }
+  .wrap { width: auto; }
 }
