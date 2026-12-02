@@ -60,14 +60,29 @@ function attributes(key: LayerKey | null, raw: Record<string, unknown>): [string
       push("Status", raw.movement_status);
       break;
     case "sos": {
-      const s = (raw.sos as Record<string, unknown>) ?? {};
-      const slat = s.latitude ?? s.lat;
-      const slng = s.longitude ?? s.lng;
-      push("Tiket", raw.ticket_no);
-      push("Jenis", raw.incident_type);
-      push("Lokasi", s.location);
-      push("Ruas", s.branch_name);
-      push("Koordinat", slat != null && slng != null ? `${slat}, ${slng}` : "");
+      if (raw.ticket_no) {
+        // Tiket SOS yang sudah di-dispatch.
+        const s = (raw.sos as Record<string, unknown>) ?? {};
+        const slat = s.latitude ?? s.lat;
+        const slng = s.longitude ?? s.lng;
+        push("Tiket", raw.ticket_no);
+        push("Jenis", raw.incident_type);
+        push("Lokasi", s.location);
+        push("Ruas", s.branch_name);
+        push("Koordinat", slat != null && slng != null ? `${slat}, ${slng}` : "");
+      } else {
+        // SOS baru (mentah) — belum di-dispatch.
+        const u = (raw.user as Record<string, unknown>) ?? {};
+        const name = [u.first_name, u.last_name].filter(Boolean).join(" ");
+        push("Status", "Menunggu dispatch");
+        push("Pelapor", name);
+        push("Telepon", u.phone);
+        push("Ruas", raw.branch_name);
+        push(
+          "Koordinat",
+          raw.latitude != null && raw.longitude != null ? `${raw.latitude}, ${raw.longitude}` : ""
+        );
+      }
       break;
     }
     case "fo":

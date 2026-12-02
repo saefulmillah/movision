@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useBranch } from "@/context/BranchContext";
 import { useTickets } from "@/context/TicketsContext";
 import { useSse } from "@/context/SseContext";
+import { useSosAlerts } from "@/context/SosAlertsContext";
 import { useClock } from "@/lib/useClock";
 import { usePolling } from "@/lib/usePolling";
 import { fetchGateAlerts, fetchGateLocations, fetchLiveVehicles, fetchMapAssets, fetchNetworkArcs, fetchWeatherPoints } from "@/lib/monitoring";
@@ -23,6 +24,8 @@ import {
   gateToPoint,
   sosToItem,
   sosToPoint,
+  sosAlertToItem,
+  sosAlertToPoint,
   vehicleToItem,
   vehicleToPoint,
   weatherToItem,
@@ -86,6 +89,7 @@ function initDensity(): boolean {
 export function PetaPage() {
   const { activeBranchId, activeBranch } = useBranch();
   const { tickets } = useTickets();
+  const { newAlerts: newSosAlerts } = useSosAlerts();
   const { status: sseStatus } = useSse();
   const clock = useClock();
 
@@ -175,10 +179,12 @@ export function PetaPage() {
     const veh = (vehQ.data ?? []).filter((v) => inBranch(v.branch_id));
     const wx = (wxQ.data ?? []).filter((w) => inBranch(w.branch_id));
     const sos = tickets.filter((t) => inBranch(t.sos?.branch_id));
+    // SOS baru (status 0, belum dispatch) dari stream — tampil di peta juga.
+    const sosNew = newSosAlerts.filter((s) => inBranch(s.branch_id));
     const fo = (arcsQ.data ?? []).filter((e) => inBranch(e.source?.branch_id) || inBranch(e.target?.branch_id));
     const gateloc = (gateLocQ.data ?? []).filter((g) => inBranch(g.branch_id));
-    return { cctv, vms, gates, veh, wx, sos, fo, gateloc };
-  }, [assetsQ.data, gatesQ.data, vehQ.data, wxQ.data, arcsQ.data, gateLocQ.data, tickets, inBranch]);
+    return { cctv, vms, gates, veh, wx, sos, sosNew, fo, gateloc };
+  }, [assetsQ.data, gatesQ.data, vehQ.data, wxQ.data, arcsQ.data, gateLocQ.data, tickets, newSosAlerts, inBranch]);
 
   const items = useMemo<Record<LayerKey, ListItem[]>>(
     () => ({
@@ -188,7 +194,7 @@ export function PetaPage() {
       gps: groups.veh.map(vehicleToItem),
       gate: groups.gates.map(gateToItem),
       weather: groups.wx.map(weatherToItem),
-      sos: groups.sos.map(sosToItem),
+      sos: [...groups.sosNew.map(sosAlertToItem), ...groups.sos.map(sosToItem)],
       gateloc: []
     }),
     [groups]
@@ -202,7 +208,7 @@ export function PetaPage() {
       gps: groups.veh.length,
       gate: groups.gates.length,
       weather: groups.wx.length,
-      sos: groups.sos.length,
+      sos: groups.sos.length + groups.sosNew.length,
       gateloc: groups.gateloc.length
     }),
     [groups]
@@ -216,7 +222,7 @@ export function PetaPage() {
       gps: 0,
       gate: groups.gates.filter((g) => ["error", "offline"].includes(String(g.status).toLowerCase())).length,
       weather: 0,
-      sos: groups.sos.length,
+      sos: groups.sos.length + groups.sosNew.length,
       gateloc: 0
     }),
     [groups]
@@ -258,7 +264,10 @@ export function PetaPage() {
     }
     if (visible.weather) add(groups.wx.map(weatherToPoint));
     if (visible.gateloc) add(groups.gateloc.map(gateLocToPoint));
-    if (visible.sos) add(groups.sos.map(sosToPoint));
+    if (visible.sos) {
+      add(groups.sosNew.map(sosAlertToPoint));
+      add(groups.sos.map(sosToPoint));
+    }
     if (visible.fo) pts.push(...arcNodesToPoints(groups.fo));
     return pts;
   }, [visible, groups, gateConcern, densityOn]);

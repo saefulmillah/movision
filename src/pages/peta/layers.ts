@@ -5,6 +5,8 @@ import { backendAsset } from "@/lib/api";
 import { MARKER_COLORS, labeledMarkerDataUri, markerDataUri } from "@/lib/markerIcon";
 import type { GateAlert, GateLocation, MapAsset, SosTicket } from "@/types/monitoring";
 import type { LiveVehicle, NetworkArc, NetworkNode, WeatherPoint } from "@/types/map";
+import { reporterName, sosPlace } from "@/lib/sosAlerts";
+import type { SosAlert } from "@/lib/sosAlerts";
 import { normGate } from "./arusResolver";
 
 export type LayerKey = "cctv" | "vms" | "fo" | "gps" | "gate" | "weather" | "sos" | "gateloc";
@@ -310,6 +312,36 @@ export function sosToItem(t: SosTicket): ListItem {
     lat: t.sos?.latitude ?? t.sos?.lat,
     lng: t.sos?.longitude ?? t.sos?.lng,
     raw: t
+  };
+}
+
+/** Marker SOS BARU (status 0, belum di-dispatch) dari SosAlertsContext. */
+export function sosAlertToPoint(s: SosAlert): MapPoint | null {
+  const lat = s.latitude;
+  const lng = s.longitude;
+  if (!lat || !lng) return null;
+  return {
+    id: `sos-new-${s.sos_id}`,
+    lat,
+    lng,
+    layer: "sos",
+    color: MARKER_COLORS.sos,
+    critical: true,
+    iconUrl: markerDataUri("siren", MARKER_COLORS.sos, { ring: true }),
+    name: `SOS #${s.sos_id}`,
+    typeLabel: "SOS baru · menunggu dispatch"
+  };
+}
+
+export function sosAlertToItem(s: SosAlert): ListItem {
+  return {
+    id: `new-${s.sos_id}`,
+    title: `SOS baru · ${reporterName(s)}`,
+    desc: sosPlace(s),
+    status: "sos",
+    lat: s.latitude ?? undefined,
+    lng: s.longitude ?? undefined,
+    raw: s
   };
 }
 
