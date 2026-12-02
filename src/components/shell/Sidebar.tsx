@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/context/AuthContext";
 import { useIncidentAlerts } from "@/context/IncidentAlertsContext";
+import { useSosAlerts } from "@/context/SosAlertsContext";
 import type { MenuNode } from "@/types/api";
 import movisionMark from "@/assets/presentation/movision-mark.webp";
 import styles from "./Sidebar.module.css";
@@ -56,10 +57,11 @@ function readStoredGroups(): Record<string, boolean> {
 export function Sidebar({ open, onToggle, openTickets, mobileOpen = false, onMobileClose }: SidebarProps) {
   const { menus, capability, logout } = useAuth();
   const { count: aiCount } = useIncidentAlerts();
+  const { count: sosNewCount } = useSosAlerts();
   const location = useLocation();
 
-  // Badge menu SOS = tiket SOS aktif + insiden AI belum divalidasi.
-  const sosBadge = openTickets + aiCount;
+  // Badge menu SOS = SOS baru (belum dispatch) + tiket SOS aktif + insiden AI belum divalidasi.
+  const sosBadge = sosNewCount + openTickets + aiCount;
 
   // State buka/tutup per grup (multi-buka), dipersist di localStorage.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(readStoredGroups);

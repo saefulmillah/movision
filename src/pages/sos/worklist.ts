@@ -6,12 +6,14 @@
 
 import type { SosTicketDetail } from "@/types/sos";
 import type { IncidentAlert, IncidentType } from "@/lib/incidentAlerts";
+import type { SosAlert } from "@/lib/sosAlerts";
 
 /** Kategori filter: semua, tiket SOS, atau per jenis insiden AI. */
 export type WorkCategory = "all" | "sos" | IncidentType;
 
 export type WorkItem =
   | { source: "sos"; id: string; at: number; ticket: SosTicketDetail }
+  | { source: "sosnew"; id: string; at: number; sos: SosAlert }
   | { source: "aid"; id: string; at: number; alert: IncidentAlert };
 
 function timeOf(value?: string | null): number {
@@ -25,9 +27,19 @@ export function normRuas(raw?: string | null): string {
   return (raw ?? "").toLowerCase().replace(/[\s_]+/g, " ").replace(/\s*-\s*/g, "-").trim();
 }
 
-/** Gabung & urutkan (terbaru di atas). */
-export function buildWorkItems(tickets: SosTicketDetail[], alerts: IncidentAlert[]): WorkItem[] {
+/** Gabung & urutkan (terbaru di atas). `newSos` = SOS baru menunggu dispatch. */
+export function buildWorkItems(
+  tickets: SosTicketDetail[],
+  alerts: IncidentAlert[],
+  newSos: SosAlert[] = []
+): WorkItem[] {
   const items: WorkItem[] = [
+    ...newSos.map<WorkItem>((s) => ({
+      source: "sosnew",
+      id: `sosnew:${s.sos_id}`,
+      at: timeOf(s.created_at),
+      sos: s
+    })),
     ...tickets.map<WorkItem>((t) => ({
       source: "sos",
       id: `sos:${t.ticket_no}`,
@@ -51,7 +63,7 @@ export function buildWorkItems(tickets: SosTicketDetail[], alerts: IncidentAlert
 export function filterItems(items: WorkItem[], category: WorkCategory, ruas: string | null): WorkItem[] {
   const want = ruas ? normRuas(ruas) : null;
   return items.filter((i) => {
-    if (category === "sos" && i.source !== "sos") return false;
+    if (category === "sos" && i.source !== "sos" && i.source !== "sosnew") return false;
     if (category !== "all" && category !== "sos") {
       if (i.source !== "aid" || i.alert.type !== category) return false;
     }

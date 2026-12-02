@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { IncidentToasts } from "./IncidentToasts";
+import { SosToasts } from "./SosToasts";
 import { useTickets } from "@/context/TicketsContext";
 import styles from "./AppShell.module.css";
 
@@ -56,6 +57,7 @@ export function AppShell() {
         </div>
       </div>
       <IncidentToasts />
+      <SosToasts />
     </div>
   );
 }

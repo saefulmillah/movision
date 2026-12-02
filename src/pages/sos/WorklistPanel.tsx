@@ -12,6 +12,8 @@ import {
   incidentTypeLabel
 } from "@/lib/incidentAlerts";
 import type { IncidentAlert, IncidentType } from "@/lib/incidentAlerts";
+import { reporterName, sosPlace } from "@/lib/sosAlerts";
+import type { SosAlert } from "@/lib/sosAlerts";
 import { formatRelative } from "@/lib/format";
 import type { WorkCategory, WorkItem } from "./worklist";
 import styles from "./sos.module.css";
@@ -83,6 +85,37 @@ function SosCard({ t, selected, onSelect }: { t: SosTicketDetail; selected: bool
       <div className={styles.ticketProgress}>
         <Icon name="activity" size={13} />
         {progressText(t)}
+      </div>
+    </div>
+  );
+}
+
+function SosNewCard({ s, selected, onSelect }: { s: SosAlert; selected: boolean; onSelect: () => void }) {
+  return (
+    <div
+      className={styles.ticketCard}
+      data-selected={selected || undefined}
+      data-fresh
+      onClick={onSelect}
+    >
+      <div className={styles.ticketTop}>
+        <span className={styles.aidTypeIcon} data-type="sos">
+          <Icon name="siren" size={13} />
+        </span>
+        <span className={styles.ticketNo}>SOS #{s.sos_id}</span>
+        <span style={{ marginLeft: "auto", display: "inline-flex", gap: 6, alignItems: "center" }}>
+          <span className={styles.aidFresh}>BARU</span>
+          <StatusPill label="Menunggu" tone="red" />
+        </span>
+      </div>
+      <div className={styles.ticketType}>{reporterName(s)}</div>
+      <div className={styles.ticketMeta}>{sosPlace(s)}</div>
+      <div className={styles.ticketProgress}>
+        <Icon name="clock" size={13} />
+        {formatRelative(s.created_at) || "baru saja"}
+        <span style={{ opacity: 0.4 }}>·</span>
+        <Icon name="send" size={13} />
+        Perlu dispatch
       </div>
     </div>
   );
@@ -247,7 +280,9 @@ export function WorklistPanel({
           />
         ) : (
           items.map((it) =>
-            it.source === "sos" ? (
+            it.source === "sosnew" ? (
+              <SosNewCard key={it.id} s={it.sos} selected={selected === it.id} onSelect={() => onSelect(it.id)} />
+            ) : it.source === "sos" ? (
               <SosCard key={it.id} t={it.ticket} selected={selected === it.id} onSelect={() => onSelect(it.id)} />
             ) : (
               <AidCard

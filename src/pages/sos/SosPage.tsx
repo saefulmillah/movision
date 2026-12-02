@@ -4,12 +4,14 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui";
 import { useTickets } from "@/context/TicketsContext";
 import { useIncidentAlerts } from "@/context/IncidentAlertsContext";
+import { useSosAlerts } from "@/context/SosAlertsContext";
 import { getIncidentHistory } from "@/lib/incidentAlerts";
 import type { IncidentAlert } from "@/lib/incidentAlerts";
 import type { SosTicketDetail } from "@/types/sos";
 import { WorklistPanel } from "./WorklistPanel";
 import { TicketDetail } from "./TicketDetail";
 import { IncidentAlertDetail } from "./IncidentAlertDetail";
+import { SosAlertDetail } from "./SosAlertDetail";
 import { buildWorkItems, categoryToTypes, distinctRuas, filterItems } from "./worklist";
 import type { WorkCategory } from "./worklist";
 import styles from "./sos.module.css";
@@ -20,6 +22,7 @@ export function SosPage() {
   const { tickets: rawTickets, refresh } = useTickets();
   const tickets = rawTickets as unknown as SosTicketDetail[];
   const { alerts, freshIds } = useIncidentAlerts();
+  const { newAlerts, refresh: refreshSos } = useSosAlerts();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
 
@@ -95,8 +98,8 @@ export function SosPage() {
   }, [applied, category, histPage, toast]);
 
   const all = useMemo(
-    () => (histMode ? buildWorkItems([], histRows) : buildWorkItems(tickets, alerts)),
-    [histMode, histRows, tickets, alerts]
+    () => (histMode ? buildWorkItems([], histRows) : buildWorkItems(tickets, alerts, newAlerts)),
+    [histMode, histRows, tickets, alerts, newAlerts]
   );
   const visible = useMemo(() => filterItems(all, category, ruas), [all, category, ruas]);
   const ruasOptions = useMemo(
@@ -108,7 +111,7 @@ export function SosPage() {
     const scoped = filterItems(all, "all", ruas);
     const c: Record<string, number> = {
       all: scoped.length,
-      sos: scoped.filter((i) => i.source === "sos").length
+      sos: scoped.filter((i) => i.source === "sos" || i.source === "sosnew").length
     };
     for (const i of scoped) if (i.source === "aid") c[i.alert.type] = (c[i.alert.type] ?? 0) + 1;
     return c;
@@ -176,7 +179,15 @@ export function SosPage() {
         histTotalPages={histTotalPages}
         onHistPage={setHistPage}
       />
-      {selectedItem?.source === "sos" ? (
+      {selectedItem?.source === "sosnew" ? (
+        <SosAlertDetail
+          sos={selectedItem.sos}
+          onDispatched={() => {
+            refresh();
+            refreshSos();
+          }}
+        />
+      ) : selectedItem?.source === "sos" ? (
         <TicketDetail ticketNo={selectedItem.ticket.ticket_no} onChanged={refresh} />
       ) : selectedItem?.source === "aid" ? (
         <IncidentAlertDetail alert={selectedItem.alert} />

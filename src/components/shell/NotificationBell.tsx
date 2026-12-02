@@ -4,12 +4,14 @@ import { Icon } from "@/components/ui/Icon";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { useTickets } from "@/context/TicketsContext";
 import { useIncidentAlerts } from "@/context/IncidentAlertsContext";
+import { useSosAlerts } from "@/context/SosAlertsContext";
 import {
   confidencePercent,
   detectedLabel,
   incidentTypeIcon,
   incidentTypeLabel
 } from "@/lib/incidentAlerts";
+import { reporterName, sosPlace } from "@/lib/sosAlerts";
 import { formatRelative } from "@/lib/format";
 import styles from "./NotificationBell.module.css";
 
@@ -23,8 +25,10 @@ export function NotificationBell() {
   const navigate = useNavigate();
   const { tickets, openCount } = useTickets();
   const { alerts, count: aiCount } = useIncidentAlerts();
+  const { newAlerts, count: sosNewCount } = useSosAlerts();
 
-  const total = openCount + aiCount;
+  const total = sosNewCount + openCount + aiCount;
+  const newShown = newAlerts.slice(0, MAX_PER_SECTION);
   const sosShown = tickets.slice(0, MAX_PER_SECTION);
   const aiShown = alerts.slice(0, MAX_PER_SECTION);
 
@@ -44,7 +48,7 @@ export function NotificationBell() {
               <Icon name="bell" size={15} /> Notifikasi
             </span>
             <span className={styles.headSub}>
-              {openCount} SOS · {aiCount} insiden AI
+              {sosNewCount} baru · {openCount} SOS · {aiCount} insiden AI
             </span>
           </div>
 
@@ -56,6 +60,39 @@ export function NotificationBell() {
               </div>
             ) : (
               <>
+                {sosNewCount > 0 && (
+                  <div className={styles.section}>
+                    <div className={styles.sectionHead}>
+                      <span className={styles.dotRed} /> SOS Baru — menunggu dispatch
+                      <span className={styles.sectionCount}>{sosNewCount}</span>
+                    </div>
+                    {newShown.map((s) => (
+                      <DropdownMenu.Item
+                        key={`sosnew-${s.sos_id}`}
+                        className={styles.item}
+                        onSelect={() => navigate("/sos")}
+                      >
+                        <span className={`${styles.itemIcon} ${styles.sosIcon}`}>
+                          <Icon name="siren" size={15} />
+                        </span>
+                        <span className={styles.itemBody}>
+                          <span className={styles.itemTitle}>
+                            {reporterName(s)}
+                            <span className={styles.itemNo}>#{s.sos_id}</span>
+                          </span>
+                          <span className={styles.itemMeta}>
+                            {sosPlace(s)} · {formatRelative(s.created_at) || "baru saja"}
+                          </span>
+                        </span>
+                        <StatusPill label="BARU" tone="red" />
+                      </DropdownMenu.Item>
+                    ))}
+                    {sosNewCount > newShown.length && (
+                      <div className={styles.moreHint}>+{sosNewCount - newShown.length} SOS baru lagi</div>
+                    )}
+                  </div>
+                )}
+
                 {openCount > 0 && (
                   <div className={styles.section}>
                     <div className={styles.sectionHead}>

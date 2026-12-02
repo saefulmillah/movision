@@ -425,3 +425,33 @@
   .decideRow { grid-template-columns: 1fr; }
   .timeline { flex-wrap: wrap; }
 }
+
+/* ===== SOS baru: ikon header + form dispatch ===== */
+.typeIcon[data-type="sos"] { color: var(--sem-red); }
+
+.sosForm { display: flex; flex-direction: column; gap: 12px; }
+.sosField { display: flex; flex-direction: column; gap: 6px; }
+.sosLabel { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
+.sosTextarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 84px;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  transition: border-color var(--t-fast);
+}
+.sosTextarea:focus { outline: none; border-color: var(--st-blue); }
+.sosActions { display: flex; justify-content: flex-end; margin-top: 2px; }
+.sosHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
