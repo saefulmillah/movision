@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { SseClient } from "@/lib/sse";
-import type { SseMessage, SseStatus } from "@/lib/sse";
+import type { SseMessage } from "@/lib/sse";
 import { useAuth } from "@/context/AuthContext";
+import { useSse } from "@/context/SseContext";
 import { getSosAlerts, isNewSos } from "@/lib/sosAlerts";
 import type { SosAlert } from "@/lib/sosAlerts";
 
@@ -14,7 +14,6 @@ interface SosAlertsContextValue {
   /** Jumlah SOS baru (status 0) untuk badge. */
   count: number;
   loading: boolean;
-  status: SseStatus;
   /** sos_id yang baru masuk/terbarui (highlight sementara). */
   freshIds: Set<number>;
   /** Antrean notifikasi SOS baru (bertahan sampai di-dismiss / di-dispatch). */
@@ -48,28 +47,26 @@ function upsert(list: SosAlert[], alert: SosAlert): SosAlert[] {
 }
 
 /**
- * Langganan stream SOS mentah /api/sos-alerts/stream (independen dari peta &
- * insiden AI). Menyimpan daftar dari `snapshot`, lalu apply alert_created /
- * alert_updated / alert_resolved. Notifikasi hanya untuk SOS BARU (status 0)
- * yang benar-benar baru masuk — begitu di-dispatch (status berubah), notifikasi
- * ditarik. Dibaca oleh worklist SOS, toast+suara, dan badge.
+ * State SOS mentah (panggilan darurat warga) untuk worklist, toast+suara & badge.
+ *
+ * MENUMPANG stream peta (/map-events/stream) lewat SseContext — TIDAK membuka
+ * koneksi SSE sendiri. Stream peta sudah membawa SOS mentah (`sos` di snapshot +
+ * event sos_created/sos_updated/sos_completed, sudah di-scope per cabang & butuh
+ * permission sos.alert.view). Ini menghindari koneksi SSE ke-3 per tab yang
+ * memboroskan batas koneksi browser (HTTP/1.1 ±6/host) → request lain "pending".
+ * Notifikasi hanya untuk SOS BARU (status 0); begitu di-dispatch, ditarik.
  */
 export function SosAlertsProvider({ children }: { children: ReactNode }) {
   const { status: authStatus } = useAuth();
-  const clientRef = useRef<SseClient | null>(null);
+  const { subscribe } = useSse();
   const [alerts, setAlerts] = useState<SosAlert[]>([]);
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState<SseStatus>("closed");
   const [freshIds, setFreshIds] = useState<Set<number>>(() => new Set());
   const [notifications, setNotifications] = useState<SosAlert[]>([]);
   const mounted = useRef(true);
   const freshTimers = useRef<Map<number, number>>(new Map());
   const seenIds = useRef<Set<number>>(new Set());
   const seededRef = useRef(false);
-
-  if (!clientRef.current) {
-    clientRef.current = new SseClient("/sos-alerts/stream");
-  }
 
   const markFresh = useCallback((id: number) => {
     setFreshIds((prev) => {
@@ -114,31 +111,15 @@ export function SosAlertsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Fetch awal + polling fallback (XHR singkat, bukan koneksi menetap).
   useEffect(() => {
-    const client = clientRef.current!;
-    return client.onStatus(setStatus);
-  }, []);
-
-  useEffect(() => {
-    const client = clientRef.current!;
-    if (authStatus === "authenticated") {
-      client.start();
-    } else {
-      client.stop();
+    mounted.current = true;
+    if (authStatus !== "authenticated") {
       setAlerts([]);
       setNotifications([]);
       seenIds.current.clear();
       seededRef.current = false;
       setLoading(false);
-    }
-    return () => {
-      if (authStatus !== "authenticated") client.stop();
-    };
-  }, [authStatus]);
-
-  useEffect(() => {
-    mounted.current = true;
-    if (authStatus !== "authenticated") {
       return () => {
         mounted.current = false;
       };
@@ -151,6 +132,7 @@ export function SosAlertsProvider({ children }: { children: ReactNode }) {
     };
   }, [authStatus, refresh]);
 
+  // Bersihkan timer highlight saat unmount.
   useEffect(() => {
     const timers = freshTimers.current;
     return () => {
@@ -159,34 +141,32 @@ export function SosAlertsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Realtime via stream peta (map-events): snapshot.sos + sos_created/updated/completed.
   useEffect(() => {
     if (authStatus !== "authenticated") return;
-    const client = clientRef.current!;
-    const off = client.onMessage((msg: SseMessage) => {
+    return subscribe((msg: SseMessage) => {
       switch (msg.event) {
         case "snapshot": {
-          const p = msg.data as { items?: SosAlert[] } | null;
-          if (p && Array.isArray(p.items)) {
-            setAlerts(sortAlerts(p.items));
-            for (const it of p.items) seenIds.current.add(it.sos_id);
+          const p = msg.data as { sos?: SosAlert[] } | null;
+          if (p && Array.isArray(p.sos)) {
+            setAlerts(sortAlerts(p.sos));
+            for (const it of p.sos) seenIds.current.add(it.sos_id);
             seededRef.current = true;
             setLoading(false);
           }
           break;
         }
-        case "alert_created":
-        case "alert_updated": {
-          const p = msg.data as { alert?: SosAlert } | null;
-          const alert = p?.alert;
-          if (alert) {
+        case "sos_created":
+        case "sos_updated": {
+          // Payload map-events = item SOS langsung (bukan {alert}).
+          const alert = msg.data as SosAlert | null;
+          if (alert && typeof alert.sos_id === "number") {
             setAlerts((cur) => upsert(cur, alert));
             markFresh(alert.sos_id);
             setLoading(false);
-            // Notifikasi hanya untuk SOS BARU (status 0) yang benar-benar baru.
             if (isNewSos(alert) && seededRef.current && !seenIds.current.has(alert.sos_id)) {
               setNotifications((cur) => [alert, ...cur.filter((a) => a.sos_id !== alert.sos_id)].slice(0, MAX_NOTIF));
             }
-            // Begitu tidak lagi "baru" (sudah di-dispatch/ditangani), tarik notifikasi.
             if (!isNewSos(alert)) {
               setNotifications((cur) => cur.filter((a) => a.sos_id !== alert.sos_id));
             }
@@ -194,9 +174,8 @@ export function SosAlertsProvider({ children }: { children: ReactNode }) {
           }
           break;
         }
-        case "alert_resolved": {
-          const p = msg.data as { alert?: SosAlert } | null;
-          const id = p?.alert?.sos_id;
+        case "sos_completed": {
+          const id = (msg.data as SosAlert | null)?.sos_id;
           if (id != null) {
             setAlerts((cur) => cur.filter((a) => a.sos_id !== id));
             setNotifications((cur) => cur.filter((a) => a.sos_id !== id));
@@ -207,8 +186,7 @@ export function SosAlertsProvider({ children }: { children: ReactNode }) {
           break;
       }
     });
-    return off;
-  }, [authStatus, markFresh]);
+  }, [authStatus, subscribe, markFresh]);
 
   const newAlerts = useMemo(() => alerts.filter(isNewSos), [alerts]);
 
@@ -218,14 +196,13 @@ export function SosAlertsProvider({ children }: { children: ReactNode }) {
       newAlerts,
       count: newAlerts.length,
       loading,
-      status,
       freshIds,
       notifications,
       dismissNotification,
       dismissAllNotifications,
       refresh
     }),
-    [alerts, newAlerts, loading, status, freshIds, notifications, dismissNotification, dismissAllNotifications, refresh]
+    [alerts, newAlerts, loading, freshIds, notifications, dismissNotification, dismissAllNotifications, refresh]
   );
 
   return <SosAlertsContext.Provider value={value}>{children}</SosAlertsContext.Provider>;
