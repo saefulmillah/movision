@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Icon, Input, Modal, Select, StatusPill } from "@/components/ui";
 import { useIncidentThumb } from "@/lib/useIncidentThumb";
 import type { SelectOption } from "@/components/ui";
@@ -257,6 +258,14 @@ export function WorklistPanel({
           <Icon name="sliders-horizontal" size={16} />
           {filtersActive && <span className={styles.filterDot} />}
         </button>
+        <Link
+          className={styles.filterIconBtn}
+          to="/sos/kanban"
+          title="Tampilan Kanban"
+          aria-label="Tampilan Kanban"
+        >
+          <Icon name="layout-grid" size={16} />
+        </Link>
       </div>
 
       {/* Filter jenis = tombol kategori (berlaku realtime & riwayat). */}
