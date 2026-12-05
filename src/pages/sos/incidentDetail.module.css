@@ -4,7 +4,7 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   padding-right: 2px;
 }
 
@@ -13,12 +13,12 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   flex-wrap: wrap;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--r-2xl);
-  padding: 14px 16px;
+  padding: 10px 14px;
 }
 .headMain {
   display: flex;
@@ -108,7 +108,7 @@
 .mediaGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
 }
 .media {
   margin: 0;
@@ -138,7 +138,7 @@
    terlepas dari rasio internal masing-masing komponen). */
 .mediaBody {
   position: relative;
-  height: 260px;
+  height: 208px;
   overflow: hidden;
   background: #000;
 }
@@ -225,13 +225,13 @@
 .twoCol {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
 }
 .panel {
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--r-xl);
-  padding: 13px 15px;
+  padding: 11px 13px;
 }
 .panelHead {
   display: flex;
@@ -240,7 +240,7 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text);
-  margin-bottom: 12px;
+  margin-bottom: 9px;
 }
 
 /* ===== Insight ===== */
@@ -248,7 +248,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 9px;
 }
 .stat {
   display: flex;
@@ -322,7 +322,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .verdict {
   display: flex;
@@ -370,10 +370,19 @@
 .note:disabled { opacity: 0.55; }
 .actions { display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; }
 
-/* ===== Timeline ===== */
+/* ===== Timeline (stepper lebar-penuh, di atas) ===== */
+.tlPanel { padding: 9px 13px; }
+.tlTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.tlTop .panelHead { margin-bottom: 0; }
 .timeline {
   list-style: none;
-  margin: 0 0 10px;
+  margin: 0;
   padding: 0;
   display: flex;
   gap: 4px;
@@ -382,9 +391,15 @@
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   position: relative;
-  padding-top: 16px;
+  padding-top: 15px;
+  min-width: 0;
+}
+/* Langkah terakhir menyusut ke lebar kontennya → 3 langkah pertama memanjang
+   mengisi lebar penuh, titik tersebar merata sampai tepi kanan (tanpa ruang kosong). */
+.timeline li:last-child {
+  flex: 0 0 auto;
 }
 .tlDot {
   position: absolute;
@@ -396,7 +411,9 @@
   background: var(--surface-1);
   border: 2px solid var(--line-strong);
 }
-.timeline li[data-done] .tlDot { background: var(--sem-green); border-color: var(--sem-green); }
+.timeline li[data-state="done"] .tlDot { background: var(--sem-green); border-color: var(--sem-green); }
+.timeline li[data-state="active"] .tlDot { background: var(--st-blue); border-color: var(--st-blue); }
+.timeline li[data-state="pending"] .tlDot { background: var(--sem-amber); border-color: var(--sem-amber); }
 .timeline li:not(:last-child)::before {
   content: "";
   position: absolute;
@@ -406,17 +423,30 @@
   height: 2px;
   background: var(--line);
 }
-.timeline li[data-done]::before { background: var(--sem-green); }
+/* Garis hijau hanya setelah tahap yang sudah selesai (done). */
+.timeline li[data-state="done"]::before { background: var(--sem-green); }
 .tlLabel { font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
-.tlTime { font-size: var(--fs-micro); color: var(--text-muted); font-family: var(--font-mono); }
+/* Badge status tahap — warna mengikuti data-state. */
+.tlStatus {
+  align-self: flex-start;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tlStatus[data-state="done"] { color: var(--sem-green); background: color-mix(in srgb, var(--sem-green) 14%, transparent); }
+.tlStatus[data-state="active"] { color: var(--st-blue); background: color-mix(in srgb, var(--st-blue) 14%, transparent); }
+.tlStatus[data-state="pending"] { color: var(--sem-amber); background: color-mix(in srgb, var(--sem-amber) 16%, transparent); }
+.tlStatus[data-state="muted"] { color: var(--text-faint); background: var(--surface-1); }
 .respon {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: var(--fs-xs);
   color: var(--text-muted);
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+  white-space: nowrap;
 }
 .respon b { color: var(--text); }
 

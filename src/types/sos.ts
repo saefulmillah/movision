@@ -71,6 +71,9 @@ export interface SosTicketDetail {
   sos?: SosInfo;
   response_summary?: ResponseSummary | null;
   vehicle_candidates?: VehicleCandidate[];
+  /** Tiket berasal dari eskalasi insiden AI (bukan panggilan warga). */
+  ai_origin?: boolean;
+  ai_incident_id?: number | null;
 }
 
 export const TICKET_STATUS: Record<number, { label: string; tone: "amber" | "blue" | "green" }> = {

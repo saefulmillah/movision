@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "@/context/AuthContext";
+import { NotifPrefsProvider } from "@/context/NotifPrefsContext";
 import { SseProvider } from "@/context/SseContext";
 import { TicketsProvider } from "@/context/TicketsContext";
 import { IncidentAlertsProvider } from "@/context/IncidentAlertsContext";
@@ -29,7 +30,8 @@ createRoot(document.getElementById("root")!).render(
         <ToastProvider>
           <BrowserRouter>
             <AuthProvider>
-              <SseProvider>
+              <NotifPrefsProvider>
+                <SseProvider>
                 <BranchProvider>
                   <TicketsProvider>
                     <IncidentAlertsProvider>
@@ -43,7 +45,8 @@ createRoot(document.getElementById("root")!).render(
                     </IncidentAlertsProvider>
                   </TicketsProvider>
                 </BranchProvider>
-              </SseProvider>
+                </SseProvider>
+              </NotifPrefsProvider>
             </AuthProvider>
           </BrowserRouter>
         </ToastProvider>

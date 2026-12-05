@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useIncidentAlerts } from "@/context/IncidentAlertsContext";
 import { useSosAlerts } from "@/context/SosAlertsContext";
 import type { MenuNode } from "@/types/api";
+import { isSosMenu, menuIsActive } from "@/lib/menuRoutes";
 import movisionMark from "@/assets/presentation/movision-mark.webp";
 import styles from "./Sidebar.module.css";
 
@@ -25,17 +26,10 @@ function isGroup(node: MenuNode): boolean {
   return Boolean(node.children && node.children.length > 0);
 }
 
-/** Cocokkan pathname dgn route item (sama persis, atau prefix segmen). */
-function routeIsActive(pathname: string, route: string | null): boolean {
-  if (!route) return false;
-  if (route === "/") return pathname === "/";
-  return pathname === route || pathname.startsWith(`${route}/`);
-}
-
-/** Jumlah badge yang disumbang anak-anak grup (saat ini hanya tiket SOS). */
+/** Jumlah badge yang disumbang anak-anak grup (saat ini hanya menu SOS & Insiden). */
 function groupBadge(node: MenuNode, openTickets: number): number {
   if (openTickets <= 0) return 0;
-  return node.children?.some((child) => child.route_path === "/sos") ? openTickets : 0;
+  return node.children?.some(isSosMenu) ? openTickets : 0;
 }
 
 function initials(name: string | null | undefined): string {
@@ -77,7 +71,7 @@ export function Sidebar({ open, onToggle, openTickets, mobileOpen = false, onMob
   // Auto-buka grup yang memuat halaman aktif (tanpa menutup grup lain).
   useEffect(() => {
     const active = menus.find(
-      (node) => isGroup(node) && node.children!.some((child) => routeIsActive(location.pathname, child.route_path))
+      (node) => isGroup(node) && node.children!.some((child) => menuIsActive(child, location.pathname))
     );
     if (active) {
       setOpenGroups((prev) => (prev[active.menu_code] ? prev : { ...prev, [active.menu_code]: true }));
@@ -92,16 +86,18 @@ export function Sidebar({ open, onToggle, openTickets, mobileOpen = false, onMob
   const roleLabel = capability?.roles?.[0] ?? "";
 
   const renderLeaf = (item: MenuNode, sub: boolean) => {
-    const isSos = item.route_path === "/sos";
+    const isSos = isSosMenu(item);
     const badge = isSos && sosBadge > 0 ? sosBadge : 0;
     return (
       <NavLink
         key={item.id}
         to={item.route_path as string}
         end={item.route_path === "/"}
-        className={({ isActive }) =>
-          `${sub ? styles.subItem : styles.navItem} ${isActive ? styles.active : ""}`
-        }
+        className={({ isActive }) => {
+          // Menu SOS & Insiden juga aktif di worklist /sos (alias), bukan hanya /sos/kanban.
+          const active = isSos ? menuIsActive(item, location.pathname) : isActive;
+          return `${sub ? styles.subItem : styles.navItem} ${active ? styles.active : ""}`;
+        }}
         title={item.menu_name}
       >
         <Icon name={item.icon || "circle"} size={sub ? 16 : 19} />
@@ -114,7 +110,7 @@ export function Sidebar({ open, onToggle, openTickets, mobileOpen = false, onMob
   const renderGroup = (node: MenuNode) => {
     const code = node.menu_code;
     const isOpen = Boolean(openGroups[code]);
-    const hasActiveChild = node.children!.some((child) => routeIsActive(location.pathname, child.route_path));
+    const hasActiveChild = node.children!.some((child) => menuIsActive(child, location.pathname));
     const badge = groupBadge(node, sosBadge);
 
     return (

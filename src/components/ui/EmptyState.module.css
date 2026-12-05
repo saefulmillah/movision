@@ -11,6 +11,22 @@
   padding: 40px;
 }
 
+/* Varian ringkas: untuk empty-state di dalam kartu (mis. Smart Response kosong)
+   agar tidak memaksa tinggi 320px yang menimbulkan scroll vertikal berlebih. */
+.compact {
+  min-height: 0;
+  gap: 8px;
+  padding: 18px 16px;
+}
+.compact .iconWrap {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-xl);
+}
+.compact .title {
+  font-size: var(--fs-body);
+}
+
 .iconWrap {
   display: grid;
   place-items: center;

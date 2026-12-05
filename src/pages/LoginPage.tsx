@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/context/AuthContext";
+import { useForcedTheme } from "@/context/ThemeContext";
 import { ApiError } from "@/lib/api";
 import movisionMark from "@/assets/presentation/movision-mark.webp";
 import styles from "./LoginPage.module.css";
@@ -21,6 +22,9 @@ export function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [state, setState] = useState<FormState>("idle");
   const [error, setError] = useState<string | null>(null);
+
+  // Halaman login selalu Light Mode, apa pun preferensi pengguna / OS.
+  useForcedTheme("light");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -49,15 +53,12 @@ export function LoginPage() {
   }
 
   return (
-    <div className={styles.wrap}>
+    // data-theme="light" lokal: token terang terkunci untuk seluruh halaman ini.
+    <div className={styles.wrap} data-theme="light">
       <section className={styles.brandPanel}>
         <div className={styles.brandTop}>
-          <span className={styles.brandMark} style={{ background: "#fff", overflow: "hidden" }}>
-            <img
-              src={movisionMark}
-              alt="Movision"
-              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-            />
+          <span className={styles.brandMark}>
+            <img src={movisionMark} alt="Movision" />
           </span>
           <span>
             <div className={styles.brandName}>Movision</div>
@@ -66,27 +67,17 @@ export function LoginPage() {
         </div>
 
         <div className={styles.brandBody}>
-          <h1 className={styles.headline}>Satu layar untuk seluruh operasi jalan tol.</h1>
-          <p className={styles.lede}>
-            CCTV per ruas, sebaran aset pada peta, penanganan kejadian SOS, dan manajemen hak
-            akses — menyatu dalam satu ruang kendali.
-          </p>
+          <span className={styles.eyebrow}>Selamat datang</span>
+          <h1 className={styles.headline}>
+            Setiap kilometer
+            <br />
+            terkontrol,
+            <br />
+            <span className={styles.headlineAccent}>dalam satu kendali.</span>
+          </h1>
         </div>
 
-        <div className={styles.stats}>
-          <div className={styles.stat}>
-            <div className={styles.statNum}>24/7</div>
-            <div className={styles.statLabel}>Pemantauan realtime</div>
-          </div>
-          <div className={styles.stat}>
-            <div className={styles.statNum}>SOS</div>
-            <div className={styles.statLabel}>Smart Response</div>
-          </div>
-          <div className={styles.stat}>
-            <div className={styles.statNum}>RBAC</div>
-            <div className={styles.statLabel}>Hak akses per menu</div>
-          </div>
-        </div>
+        <div className={styles.brandFoot}>MoVision - by HK</div>
       </section>
 
       <section className={styles.formPanel}>

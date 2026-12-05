@@ -13,6 +13,7 @@ import { PeringatanPage } from "@/pages/arus/PeringatanPage";
 import { ObservasiPage } from "@/pages/arus/ObservasiPage";
 import { SetelanArusPage } from "@/pages/arus/SetelanArusPage";
 import { SosPage } from "@/pages/sos/SosPage";
+import { KanbanPage } from "@/pages/sos/KanbanPage";
 import { EvaluasiSosPage } from "@/pages/sos/EvaluasiSosPage";
 import { InsidenAiPage } from "@/pages/insiden-ai/InsidenAiPage";
 import { NewsPage } from "@/pages/news/NewsPage";
@@ -80,6 +81,7 @@ export default function App() {
         <Route path="/arus/observasi" element={<RequireModule module="traffic_flow"><ObservasiPage /></RequireModule>} />
         <Route path="/arus/setelan" element={<RequireModule module="traffic_flow"><SetelanArusPage /></RequireModule>} />
         <Route path="/sos" element={<SosPage />} />
+        <Route path="/sos/kanban" element={<KanbanPage />} />
         <Route
           path="/sos/evaluasi"
           element={<RequirePermission permission="sos.ticket.view"><EvaluasiSosPage /></RequirePermission>}

@@ -190,7 +190,15 @@ export function SosPage() {
       ) : selectedItem?.source === "sos" ? (
         <TicketDetail ticketNo={selectedItem.ticket.ticket_no} onChanged={refresh} />
       ) : selectedItem?.source === "aid" ? (
-        <IncidentAlertDetail alert={selectedItem.alert} />
+        <IncidentAlertDetail
+          key={selectedItem.alert.incident_id}
+          alert={selectedItem.alert}
+          onEscalated={() => {
+            refresh();
+            refreshSos();
+            setSelected(null);
+          }}
+        />
       ) : (
         <div className={styles.detail}>
           <EmptyState

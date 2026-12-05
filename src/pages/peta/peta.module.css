@@ -340,6 +340,35 @@
   color: var(--text);
 }
 
+/* Filter daftar GPS: status gerak + jenis kendaraan (+ reset). */
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 14px 4px;
+}
+.filterSelect {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.filterReset {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+.filterReset:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
 .assetList {
   flex: 1 1 auto;
   min-height: 0;
@@ -449,6 +478,89 @@
   text-align: right;
   font-family: var(--font-mono);
 }
+/* ===== Timeline vertikal tahap insiden SOS (panel detail) ===== */
+.sosTl {
+  margin-top: 14px;
+}
+.sosTlHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.sosTlList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sosTlItem {
+  position: relative;
+  display: flex;
+  gap: 11px;
+  padding-bottom: 14px;
+}
+.sosTlItem:last-child {
+  padding-bottom: 0;
+}
+/* Garis penghubung antar tahap. */
+.sosTlItem:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.sosTlItem[data-state="done"]:not(:last-child)::before {
+  background: var(--sem-green);
+}
+.sosTlDot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 2px solid var(--line-strong);
+  z-index: 1;
+}
+.sosTlItem[data-state="done"] .sosTlDot { background: var(--sem-green); border-color: var(--sem-green); }
+.sosTlItem[data-state="active"] .sosTlDot { background: var(--st-blue); border-color: var(--st-blue); }
+.sosTlItem[data-state="pending"] .sosTlDot { background: var(--sem-amber); border-color: var(--sem-amber); }
+.sosTlMain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sosTlTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sosTlLabel {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.sosTlTime {
+  flex: none;
+  font-size: var(--fs-micro);
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.sosTlDetail {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+.sosTlItem[data-state="active"] .sosTlDetail { color: var(--st-blue); font-weight: 500; }
+.sosTlItem[data-state="pending"] .sosTlDetail { color: var(--text); }
+
 .videoPreview {
   margin-top: 14px;
   aspect-ratio: 16 / 9;

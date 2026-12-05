@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { sosBoardLink } from "@/lib/sosLinks";
 import { Icon } from "@/components/ui/Icon";
 import styles from "./SosStrip.module.css";
 
@@ -19,7 +20,7 @@ export function SosStrip({ count }: SosStripProps) {
       </span>
       <span className={styles.sub}>menunggu operator</span>
       <span className={styles.spacer} />
-      <button className={styles.action} onClick={() => navigate("/sos")} type="button">
+      <button className={styles.action} onClick={() => navigate(sosBoardLink())} type="button">
         <Icon name="ambulance" size={15} />
         Buka Worklist SOS
       </button>

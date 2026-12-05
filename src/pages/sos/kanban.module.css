@@ -1,0 +1,525 @@
+/* ============================================================
+   Papan Kanban monitoring & penanganan SOS/insiden.
+   Lane per kategori (AI) + SOS + "Sedang Ditangani" (tiket).
+   Memakai token tema global + bahasa visual komponen existing
+   (surface/line, headIcon, StatusPill, Tabs) agar konsisten di
+   terang/gelap. CATATAN: --tile-* sengaja GELAP di kedua tema
+   (khusus layar video) → dipakai hanya untuk thumbnail/iconTile,
+   BUKAN untuk permukaan panel/lane.
+   ============================================================ */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  height: 100%;
+  min-height: 0;
+}
+
+/* ---- KPI chips ---- */
+.kpi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-dim);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.kpi b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.kpiDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--sem-amber);
+}
+.kpi[data-tone="amber"] {
+  color: var(--sem-amber);
+}
+/* Grup KPI di sisi kanan toolbar. */
+.kpis {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+/* Pemisah vertikal tipis antara grup KPI (informasi) dan kontrol (interaktif). */
+.toolDivider {
+  width: 1px;
+  align-self: stretch;
+  min-height: 22px;
+  background: var(--line);
+  margin: 0 2px;
+}
+
+/* ============ Kontrol (cari / filter / kepadatan) ============ */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.controlsLeft,
+.controlsRight {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+/* Penanda identitas papan — ikon kecil pengganti header lama. */
+.toolIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  background: var(--nav-active-bg);
+  color: var(--st-blue);
+  flex: none;
+}
+.search {
+  width: 280px;
+  max-width: 54vw;
+}
+.ruasSelect {
+  min-width: 170px;
+}
+
+/* Segmented control kepadatan — selaras gaya Tabs repo. */
+.segment {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xl);
+}
+.segBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.segBtn:hover {
+  color: var(--text);
+}
+.segBtn[data-active="true"] {
+  background: var(--st-blue);
+  color: #fff;
+}
+
+/* ============ Board ============ */
+.board {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(300px, 328px);
+  gap: var(--sp-3);
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: var(--sp-2);
+}
+
+.lane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  min-height: 170px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast), opacity var(--t-fast);
+}
+/* Strip aksen tipis di tepi atas lane (identitas kategori). */
+.lane::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent, var(--text-muted));
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+}
+.lane[data-handling="true"] {
+  background: color-mix(in srgb, var(--sem-amber) 8%, var(--surface-1));
+  border-color: color-mix(in srgb, var(--sem-amber) 36%, var(--line));
+}
+/* State drag-and-drop penyusunan ulang lane. */
+.lane[data-dragging="true"] {
+  opacity: 0.45;
+  transform: scale(0.99);
+}
+.lane[data-dropzone="true"] {
+  border-color: color-mix(in srgb, var(--accent, var(--st-blue)) 70%, var(--line));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, var(--st-blue)) 32%, transparent);
+}
+
+.laneHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.laneGrip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 22px;
+  margin: 0 -2px;
+  color: var(--text-faint);
+  border-radius: var(--r-sm);
+  cursor: grab;
+  flex-shrink: 0;
+  transition: color var(--t-fast), background var(--t-fast);
+}
+.laneGrip:hover {
+  color: var(--text-dim);
+  background: var(--surface-3);
+}
+.laneGrip:active {
+  cursor: grabbing;
+}
+.laneIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-md);
+  color: var(--accent, var(--text-muted));
+  background: color-mix(in srgb, var(--accent, var(--text-muted)) 15%, transparent);
+  flex-shrink: 0;
+}
+.laneTitleWrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.laneName {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.laneDesc {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.laneCount {
+  padding: 2px 9px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent, var(--text));
+  background: color-mix(in srgb, var(--accent, var(--text-muted)) 16%, transparent);
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.laneBody {
+  --enter-gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--enter-gap);
+}
+.laneBody[data-compact="true"] {
+  --enter-gap: 6px;
+  padding: 6px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 12px;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-lg);
+}
+
+/* ============ Kartu ============ */
+/* Slot pembungkus: memungkinkan animasi SISIP (grid-rows 0fr→1fr) yang
+   mendorong kartu antrean di bawahnya turun TANPA menggepengkan isi kartu. */
+.slot {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.slot[data-fresh="true"] {
+  animation: slotEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card {
+  position: relative;
+  text-align: left;
+  width: 100%;
+  min-height: 0; /* izinkan di-clip oleh slot saat animasi sisip */
+  display: flex;
+  gap: 10px;
+  padding: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent, var(--st-blue)) 55%, var(--line));
+  box-shadow: 0 4px 16px -8px color-mix(in srgb, var(--accent, var(--st-blue)) 50%, transparent);
+  transform: translateY(-1px);
+}
+.card:active {
+  transform: translateY(0);
+}
+.card[data-compact="true"] {
+  padding: 7px 8px;
+  gap: 8px;
+}
+/* Kartu insiden BARU: highlight aksen + kilau sekali (bukan blinking);
+   slide halus masuk dari atas. */
+.card[data-fresh="true"] {
+  border-color: color-mix(in srgb, var(--accent, var(--sem-sky)) 60%, var(--line));
+  animation: cardRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both,
+    cardSettle 1.5s ease-out 0.14s 1 both;
+}
+
+/* Gambar deteksi — STRETCH mengisi tinggi kartu (lebar tetap). */
+.thumb {
+  align-self: stretch;
+  width: 96px;
+  min-height: 72px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--tile-1), var(--tile-2));
+  flex-shrink: 0;
+  position: relative;
+}
+.thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.thumbEmpty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on-scrim-dim);
+}
+.card[data-compact="true"] .thumb {
+  width: 64px;
+  min-height: 56px;
+}
+
+/* Ubin ikon (SOS & tiket) menggantikan thumbnail, juga stretch. */
+.iconTile {
+  align-self: stretch;
+  width: 96px;
+  min-height: 72px;
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent, var(--text-muted));
+  background: color-mix(in srgb, var(--accent, var(--text-muted)) 16%, var(--surface-1));
+}
+.card[data-compact="true"] .iconTile {
+  width: 48px;
+  min-height: 56px;
+}
+
+.cardBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cardId {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: var(--text-dim);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Baris badge (status + AI) di bawah nomor tiket — boleh membungkus, tak terpotong. */
+.cardBadges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cardTime {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+/* Lokasi (km / gerbang) — informasi utama, TEBAL & kontras tinggi. */
+.cardLoc {
+  margin-top: 1px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardSub {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardType {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--accent, var(--text-dim));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Penanda "BARU" — warna ikut aksen lane. */
+.freshTag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  color: var(--accent, var(--st-blue));
+  background: color-mix(in srgb, var(--accent, var(--st-blue)) 18%, transparent);
+  flex-shrink: 0;
+}
+
+/* ============ Detail drawer ============ */
+.drawerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+}
+.drawerBackdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(1px);
+}
+.drawer {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 94vw);
+  height: 100%;
+  background: var(--surface-1);
+  border-left: 1px solid var(--line-strong);
+  box-shadow: -14px 0 36px -8px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  animation: drawerIn 0.18s ease-out;
+}
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.drawerHeadTitle {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text);
+}
+.drawerBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+
+/* ============ Keyframes (CSS Modules meng-hash nama → definisi per-file) ============ */
+/* Sisipan antrean: baris grid tumbuh 0fr→1fr sehingga kartu di bawahnya terdorong
+   turun, sementara isi kartu tetap berukuran penuh (di-clip, tidak gepeng). */
+@keyframes slotEnter {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0.35;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+@keyframes cardRise {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(0); }
+}
+@keyframes cardSettle {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--st-blue)) 38%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes drawerIn {
+  from { transform: translateX(16px); opacity: 0.4; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot[data-fresh="true"],
+  .card[data-fresh="true"],
+  .drawer {
+    animation: none;
+  }
+}
