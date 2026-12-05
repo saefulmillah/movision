@@ -1,115 +1,136 @@
+/* ============================================================
+   Halaman Login — selalu Light Mode.
+   Satu background utuh untuk seluruh halaman (welcome + form), tanpa
+   batas panel: putih dominan + gradasi soft blue (kiri-atas & tengah)
+   + sedikit soft pink (kiri-bawah). Warna sengaja tetap (bukan token
+   tema) karena halaman ini terkunci terang.
+   ============================================================ */
 .wrap {
+  --login-navy: #0b2545;
+  --login-blue: #0a6eb4;
+  --login-blue-deep: #08598f;
+  --login-muted: #5b6b82;
+  --login-faint: #8a98ab;
+  --login-border: #d3dce7;
+  --login-border-hover: #b9c6d6;
+  --login-soft-blue: 220, 238, 255; /* #DCEEFF — halo */
+  --login-mid-blue: 178, 214, 250; /* #B2D6FA — inti (kedalaman) */
+  --login-soft-pink: 252, 225, 229; /* #FCE1E5 — halo */
+  --login-mid-pink: 247, 200, 210; /* #F7C8D2 — inti (kedalaman) */
+
+  color-scheme: light;
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   height: 100%;
-  background: var(--app-bg);
-  color: var(--text);
+  min-height: 0;
+  overflow: auto;
+  color: var(--login-navy);
+  /* Kedalaman: tiap area warna = inti lebih pekat (kecil) di dalam halo lembut
+     (besar), sehingga gradasi berlapis & berdimensi tanpa menjadi gelap.
+     Sisi kanan (area form) dibiarkan putih agar kontras input tetap baik. */
+  background:
+    /* biru kiri-atas: inti + halo */
+    radial-gradient(ellipse 40% 46% at 3% 0%, rgba(var(--login-mid-blue), 0.95), transparent 70%),
+    radial-gradient(ellipse 68% 66% at 6% 0%, rgba(var(--login-soft-blue), 1), transparent 74%),
+    /* biru tengah: inti + halo */
+    radial-gradient(ellipse 32% 34% at 36% 44%, rgba(var(--login-mid-blue), 0.45), transparent 70%),
+    radial-gradient(ellipse 62% 60% at 40% 46%, rgba(var(--login-soft-blue), 0.75), transparent 72%),
+    /* pink kiri-bawah: inti + halo */
+    radial-gradient(ellipse 30% 36% at 0% 100%, rgba(var(--login-mid-pink), 0.8), transparent 70%),
+    radial-gradient(ellipse 54% 58% at 0% 100%, rgba(var(--login-soft-pink), 1), transparent 74%),
+    #ffffff;
 }
 
-/* ---- Panel brand (kiri) ---- */
+/* ---- Welcome (kiri) — transparan, menyatu dengan background ---- */
 .brandPanel {
-  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 56px 60px;
-  background: linear-gradient(155deg, var(--surface-1), var(--app-bg) 70%);
-  border-right: 1px solid var(--line);
-  overflow: hidden;
-}
-.brandPanel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 80% 12%, rgba(90, 141, 255, 0.16), transparent 45%),
-    radial-gradient(circle at 12% 88%, rgba(52, 211, 153, 0.1), transparent 42%);
-  pointer-events: none;
+  gap: 40px;
+  padding: 56px 64px;
+  min-width: 0;
 }
 
 .brandTop {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .brandMark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-lg);
-  background: var(--nav-active-bg);
-  color: var(--st-blue);
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 4px 14px -6px rgba(11, 37, 69, 0.28), 0 0 0 1px rgba(11, 37, 69, 0.06);
+}
+.brandMark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .brandName {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.2px;
+  color: var(--login-navy);
 }
 .brandSub {
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  color: var(--login-muted);
 }
 
 .brandBody {
-  position: relative;
-  max-width: 420px;
+  max-width: 520px;
+}
+.eyebrow {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--login-blue);
+  margin-bottom: 16px;
 }
 .headline {
-  font-size: 28px;
+  font-size: clamp(32px, 3.1vw, 46px);
   font-weight: 700;
-  line-height: 1.25;
-  margin-bottom: 14px;
+  line-height: 1.14;
+  letter-spacing: -0.6px;
+  color: var(--login-navy);
 }
-.lede {
-  font-size: var(--fs-body);
-  color: var(--text-muted);
-  line-height: 1.6;
+.headlineAccent {
+  color: var(--login-blue);
 }
 
-.stats {
-  position: relative;
-  display: flex;
-  gap: 14px;
-}
-.stat {
-  flex: 1;
-  padding: 14px 16px;
-  border-radius: var(--r-xl);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-.statNum {
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text);
-}
-.statLabel {
+.brandFoot {
   font-size: var(--fs-xs);
-  color: var(--text-muted);
-  margin-top: 2px;
+  letter-spacing: 0.3px;
+  color: var(--login-faint);
 }
 
-/* ---- Panel form (kanan) ---- */
+/* ---- Form (kanan) — tanpa card/container pembatas ---- */
 .formPanel {
   display: grid;
   place-items: center;
   padding: 40px;
+  min-width: 0;
 }
 .form {
   width: 100%;
-  max-width: 360px;
+  max-width: 380px;
 }
 .formTitle {
   font-size: var(--fs-2xl);
   font-weight: 700;
+  color: var(--login-navy);
   margin-bottom: 4px;
 }
 .formHint {
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  color: var(--login-muted);
   margin-bottom: 26px;
 }
 
@@ -120,7 +141,7 @@
   display: block;
   font-size: var(--fs-xs);
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--login-navy);
   margin-bottom: 7px;
 }
 .inputWrap {
@@ -128,16 +149,21 @@
   align-items: center;
   gap: 9px;
   padding: 11px 13px;
-  background: var(--surface-2);
-  border: 1px solid var(--line-strong);
+  background: #fff;
+  border: 1px solid var(--login-border);
   border-radius: var(--r-lg);
+  box-shadow: 0 1px 2px rgba(11, 37, 69, 0.04);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
+.inputWrap:hover {
+  border-color: var(--login-border-hover);
+}
 .inputWrap:focus-within {
-  box-shadow: var(--focus-ring);
+  border-color: var(--login-blue);
+  box-shadow: 0 0 0 3px rgba(10, 110, 180, 0.16);
 }
 .inputWrap .lead {
-  color: var(--text-faint);
+  color: var(--login-faint);
 }
 .input {
   flex: 1;
@@ -146,15 +172,18 @@
   background: none;
   outline: none;
   font-size: var(--fs-body);
-  color: var(--text);
+  color: var(--login-navy);
+}
+.input::placeholder {
+  color: var(--login-faint);
 }
 .reveal {
-  color: var(--text-faint);
+  color: var(--login-faint);
   display: grid;
   place-items: center;
 }
 .reveal:hover {
-  color: var(--text);
+  color: var(--login-navy);
 }
 
 .row {
@@ -168,8 +197,11 @@
   align-items: center;
   gap: 8px;
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  color: var(--login-muted);
   cursor: pointer;
+}
+.check input {
+  accent-color: var(--login-blue);
 }
 
 .error {
@@ -179,8 +211,9 @@
   padding: 10px 12px;
   margin-bottom: 16px;
   border-radius: var(--r-lg);
-  background: rgba(244, 63, 94, 0.16);
-  color: var(--sem-red);
+  background: #fdecec;
+  border: 1px solid #f6c9c9;
+  color: #b42318;
   font-size: var(--fs-sm);
 }
 
@@ -192,14 +225,19 @@
   gap: 8px;
   padding: 12px 16px;
   border-radius: var(--r-lg);
-  background: var(--st-blue);
+  background: linear-gradient(135deg, var(--login-blue) 0%, var(--login-blue-deep) 100%);
+  box-shadow: 0 8px 18px -10px rgba(10, 110, 180, 0.65);
   color: #fff;
   font-size: var(--fs-body);
   font-weight: 600;
-  transition: filter var(--t-fast);
+  transition: filter var(--t-fast), box-shadow var(--t-fast);
 }
 .submit:hover {
   filter: brightness(1.06);
+}
+.submit:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(10, 110, 180, 0.3);
 }
 .submit:disabled {
   opacity: 0.6;
@@ -211,7 +249,7 @@
   align-items: center;
   gap: 12px;
   margin: 22px 0;
-  color: var(--text-faint);
+  color: var(--login-faint);
   font-size: var(--fs-xs);
 }
 .divider::before,
@@ -219,7 +257,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--line);
+  background: var(--login-border);
 }
 
 .sso {
@@ -230,21 +268,51 @@
   gap: 8px;
   padding: 11px 16px;
   border-radius: var(--r-lg);
-  background: var(--surface-2);
-  border: 1px solid var(--line-strong);
-  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--login-border);
+  color: var(--login-navy);
   font-size: var(--fs-body);
   font-weight: 500;
 }
-.sso:hover {
-  background: var(--surface-3);
+.sso:hover:not(:disabled) {
+  border-color: var(--login-border-hover);
+  background: #f7faff;
+}
+.sso:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
+/* ---- Responsif ---- */
+@media (max-width: 1100px) {
+  .brandPanel {
+    padding: 44px 40px;
+  }
+}
+
+/* Layar kecil: satu kolom bertumpuk — welcome ringkas di atas, form di bawah.
+   Background tetap satu lapis utuh. */
 @media (max-width: 900px) {
   .wrap {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
+  /* Kolom welcome selebar form (380px + padding) & di tengah → sejajar rapi. */
   .brandPanel {
+    gap: 24px;
+    width: 100%;
+    max-width: calc(380px + 56px);
+    margin: 0 auto;
+    padding: 32px 28px 0;
+  }
+  .headline {
+    font-size: 28px;
+  }
+  .brandFoot {
     display: none;
+  }
+  .formPanel {
+    place-items: start center;
+    padding: 28px 28px 40px;
   }
 }
