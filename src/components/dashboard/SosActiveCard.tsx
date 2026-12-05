@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { sosBoardLink } from "@/lib/sosLinks";
 import { Card } from "@/components/ui/Card";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -18,7 +19,7 @@ export function SosActiveCard() {
     <Card
       title="SOS Aktif"
       count={openCount}
-      action={{ label: "Semua", onClick: () => navigate("/sos") }}
+      action={{ label: "Semua", onClick: () => navigate(sosBoardLink()) }}
       flush
     >
       {loading && tickets.length === 0 ? (
@@ -39,7 +40,7 @@ export function SosActiveCard() {
             <div
               key={t.ticket_no ?? idx}
               className={`${styles.row} ${styles.rowClickable}`}
-              onClick={() => t.ticket_no && navigate(`/sos?ticket=${encodeURIComponent(t.ticket_no)}`)}
+              onClick={() => t.ticket_no && navigate(sosBoardLink({ ticket: t.ticket_no }))}
             >
               <div className={styles.rowMain}>
                 <span className={styles.ticketNo}>{t.ticket_no}</span>

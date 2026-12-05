@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Icon, useToast } from "@/components/ui";
 import { HlsVideo } from "@/components/ui/HlsVideo";
 import { useAuth } from "@/context/AuthContext";
@@ -20,7 +20,12 @@ import styles from "./incidentDetail.module.css";
 
 interface IncidentAlertDetailProps {
   alert: IncidentAlert;
+  /** Dipanggil setelah eskalasi berhasil (tiket SOS dibuat) — mis. refresh tiket & tutup drawer. */
+  onEscalated?: () => void;
 }
+
+/** Nada warna status tahap timeline. */
+type TlState = "done" | "active" | "pending" | "muted";
 
 /** Prioritas heuristik dari confidence (sampai backend kirim prioritas). */
 function priorityOf(pct: number | null): { label: string; cls: string } {
@@ -29,34 +34,38 @@ function priorityOf(pct: number | null): { label: string; cls: string } {
   return { label: "LOW", cls: styles.pLow };
 }
 
-/** Durasi started→last_seen jadi teks ringkas. */
-function durationText(start?: string | null, end?: string | null): string {
-  if (!start) return "—";
-  const a = new Date(start).getTime();
-  const b = end ? new Date(end).getTime() : Date.now();
-  if (Number.isNaN(a) || Number.isNaN(b) || b < a) return "—";
-  const s = Math.round((b - a) / 1000);
-  if (s < 60) return `${s} dtk`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m} mnt`;
-  return `${Math.floor(m / 60)} jam ${m % 60} mnt`;
-}
-
 const confToneClass: Record<string, string> = {
   green: styles.toneGreen,
   amber: styles.toneAmber,
   blue: styles.toneBlue
 };
 
-export function IncidentAlertDetail({ alert }: IncidentAlertDetailProps) {
+export function IncidentAlertDetail({ alert, onEscalated }: IncidentAlertDetailProps) {
   const toast = useToast();
   const { capability } = useAuth();
   const { resolveRuas } = useRuasLookup();
-  const [verdict, setVerdict] = useState<IncidentVerdict | null>(null);
+  // Pilihan verdict di picker (seed dari verdict yang TERSIMPAN di backend).
+  const [verdict, setVerdict] = useState<IncidentVerdict | null>(alert.verdict ?? null);
+  // Verdict tersimpan — untuk menandai pilihan aktif & cegah submit ulang yang sama.
+  const [savedVerdict, setSavedVerdict] = useState<IncidentVerdict | null>(alert.verdict ?? null);
+  // Penanda eskalasi optimistik (true sesaat setelah sukses, sebelum SSE menyusul).
+  const [escalatedLocal, setEscalatedLocal] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<"" | "verify" | "escalate">("");
   // Snapshot kiri: "clip" (potongan video deteksi, default) atau "image".
   const [mediaView, setMediaView] = useState<"clip" | "image">("clip");
+
+  // Sinkronkan status tersimpan ketika alert diperbarui backend (via SSE).
+  useEffect(() => {
+    setSavedVerdict(alert.verdict ?? null);
+  }, [alert.verdict]);
+  useEffect(() => {
+    if (alert.escalated) setEscalatedLocal(false);
+  }, [alert.escalated]);
+
+  // Sudah dieskalasi? (dari backend atau optimistik lokal). Eskalasi bersifat
+  // sekali — idempoten di backend, tombol dinonaktifkan setelah ini true.
+  const escalated = Boolean(alert.escalated) || escalatedLocal;
 
   const pct = confidencePercent(alert.confidence);
   const prio = priorityOf(pct);
@@ -78,8 +87,7 @@ export function IncidentAlertDetail({ alert }: IncidentAlertDetailProps) {
     try {
       await verifyIncident(alert.incident_id, { verdict, note: note.trim() || undefined });
       toast.success("Verifikasi tersimpan");
-      setNote("");
-      setVerdict(null);
+      setSavedVerdict(verdict);
     } catch (err) {
       toast.error("Gagal menyimpan", err instanceof Error ? err.message : undefined);
     } finally {
@@ -87,10 +95,13 @@ export function IncidentAlertDetail({ alert }: IncidentAlertDetailProps) {
     }
   }
   async function doEscalate() {
+    if (escalated) return; // sudah dieskalasi — cegah ref ganda
     setBusy("escalate");
     try {
       const res = await escalateIncident(alert.incident_id, { note: note.trim() || undefined });
-      toast.success("Dieskalasi ke SOS", res?.ticket_no ? `Tiket ${res.ticket_no} dibuat.` : undefined);
+      setEscalatedLocal(true);
+      toast.success("Dieskalasi ke SOS", res?.ticket_no ? `Tiket ${res.ticket_no} dibuat & masuk penanganan.` : undefined);
+      onEscalated?.();
     } catch (err) {
       toast.error("Gagal eskalasi", err instanceof Error ? err.message : undefined);
     } finally {
@@ -100,8 +111,44 @@ export function IncidentAlertDetail({ alert }: IncidentAlertDetailProps) {
 
   const snapTime = formatTime(alert.last_seen_at ?? alert.started_at);
 
+  // Status tiap tahap timeline (warna via data-state: done=hijau, active=biru,
+  // pending=amber, muted=abu). Didorong oleh aksi operator dari backend.
+  const alertVerdict = alert.verdict ?? null;
+  const verifyStep: { status: string; state: TlState } = alert.verified
+    ? { status: "Terverifikasi", state: "done" }
+    : alertVerdict === "wrong_class"
+      ? { status: "Salah kelas", state: "active" }
+      : alertVerdict === "false_positive"
+        ? { status: "False positive", state: "pending" }
+        : { status: "Menunggu", state: "pending" };
+  const timelineSteps: Array<{ label: string; status: string; state: TlState }> = [
+    { label: "Deteksi AI", status: formatTime(alert.started_at) || "Terdeteksi", state: "done" },
+    { label: "Verifikasi Operator", ...verifyStep },
+    alert.escalated
+      ? { label: "Penanganan", status: "Dieskalasi", state: "active" }
+      : { label: "Penanganan", status: "Belum", state: "muted" },
+    { label: "Selesai", status: "Belum", state: "muted" }
+  ];
+
   return (
     <div className={styles.root}>
+      {/* ===== Timeline (stepper ringkas lebar-penuh — di atas untuk status cepat) ===== */}
+      <section className={`${styles.panel} ${styles.tlPanel}`}>
+        <div className={styles.tlTop}>
+          <div className={styles.panelHead}><Icon name="history" size={14} /> Timeline Insiden</div>
+          <span className={styles.respon}><Icon name="user" size={12} /> PJ: <b>{operator}</b></span>
+        </div>
+        <ol className={styles.timeline}>
+          {timelineSteps.map((step) => (
+            <li key={step.label} data-state={step.state}>
+              <span className={styles.tlDot} />
+              <span className={styles.tlLabel}>{step.label}</span>
+              <span className={styles.tlStatus} data-state={step.state}>{step.status}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* ===== Header ===== */}
       <header className={styles.head}>
         <div className={styles.headMain}>
@@ -198,50 +245,6 @@ export function IncidentAlertDetail({ alert }: IncidentAlertDetailProps) {
         </figure>
       </section>
 
-      {/* ===== Insight + Lokasi ===== */}
-      <section className={styles.twoCol}>
-        <div className={styles.panel}>
-          <div className={styles.panelHead}><Icon name="activity" size={14} /> Insight Deteksi AI</div>
-          <div className={styles.insightRow}>
-            <div className={styles.stat}>
-              <span className={styles.statLabel}>Kendaraan</span>
-              <span className={styles.statValue}>{alert.n_vehicles ?? "—"}</span>
-            </div>
-            <div className={styles.stat}>
-              <span className={styles.statLabel}>Durasi</span>
-              <span className={styles.statValue}>{durationText(alert.started_at, alert.last_seen_at)}</span>
-            </div>
-            <div className={styles.stat}>
-              <span className={styles.statLabel}>Jenis</span>
-              <span className={styles.statValueSm}>{incidentTypeLabel(alert.type)}</span>
-            </div>
-          </div>
-          <div className={styles.interpret}>
-            <span className={styles.interpretLabel}>Interpretasi AI</span>
-            {alert.reasons.length > 0 ? (
-              <ul className={styles.reasonList}>
-                {alert.reasons.map((r, i) => (
-                  <li key={i}><Icon name="check" size={12} /> {r}</li>
-                ))}
-              </ul>
-            ) : (
-              <span className={styles.muted}>Tidak ada rincian alasan.</span>
-            )}
-          </div>
-        </div>
-
-        <div className={styles.panel}>
-          <div className={styles.panelHead}><Icon name="map-pin" size={14} /> Detail Lokasi</div>
-          <dl className={styles.locList}>
-            <div><dt>Ruas</dt><dd>{ruasText}</dd></div>
-            {ruasItem?.regional_label && <div><dt>Regional</dt><dd>{ruasItem.regional_label}</dd></div>}
-            <div><dt>Cabang</dt><dd>{alert.branch_name || "—"}</dd></div>
-            <div><dt>Kamera</dt><dd>{camName}</dd></div>
-            <div><dt>Terakhir</dt><dd>{formatDateTime(alert.last_seen_at)}</dd></div>
-          </dl>
-        </div>
-      </section>
-
       {/* ===== Keputusan Operator ===== */}
       <section className={styles.panel}>
         <div className={styles.panelHead}><Icon name="shield-check" size={14} /> Keputusan Operator</div>
@@ -276,43 +279,30 @@ export function IncidentAlertDetail({ alert }: IncidentAlertDetailProps) {
             rows={2}
           />
           <div className={styles.actions}>
-            <Button variant="danger" icon="siren" onClick={doEscalate} disabled={!AID_ACTIONS_ENABLED || busy !== ""}>
-              {busy === "escalate" ? "Memproses…" : "Eskalasi SOS"}
+            <Button
+              variant="danger"
+              icon="siren"
+              onClick={doEscalate}
+              disabled={!AID_ACTIONS_ENABLED || busy !== "" || escalated}
+              title={escalated && alert.escalation_ref ? `Referensi ${alert.escalation_ref}` : undefined}
+            >
+              {escalated ? "Sudah dieskalasi" : busy === "escalate" ? "Memproses…" : "Eskalasi SOS"}
             </Button>
-            <Button variant="primary" icon="check" onClick={doVerify} disabled={!AID_ACTIONS_ENABLED || busy !== "" || !verdict}>
-              {busy === "verify" ? "Menyimpan…" : "Konfirmasi Insiden"}
+            <Button
+              variant="primary"
+              icon="check"
+              onClick={doVerify}
+              disabled={!AID_ACTIONS_ENABLED || busy !== "" || !verdict || verdict === savedVerdict}
+            >
+              {busy === "verify"
+                ? "Menyimpan…"
+                : savedVerdict
+                  ? verdict === savedVerdict
+                    ? "Tersimpan"
+                    : "Ubah Keputusan"
+                  : "Konfirmasi Insiden"}
             </Button>
           </div>
-        </div>
-      </section>
-
-      {/* ===== Timeline ===== */}
-      <section className={styles.panel}>
-        <div className={styles.panelHead}><Icon name="history" size={14} /> Timeline Insiden</div>
-        <ol className={styles.timeline}>
-          <li data-done>
-            <span className={styles.tlDot} />
-            <span className={styles.tlLabel}>Deteksi AI</span>
-            <span className={styles.tlTime}>{formatTime(alert.started_at)}</span>
-          </li>
-          <li>
-            <span className={styles.tlDot} />
-            <span className={styles.tlLabel}>Verifikasi Operator</span>
-            <span className={styles.tlTime}>menunggu</span>
-          </li>
-          <li>
-            <span className={styles.tlDot} />
-            <span className={styles.tlLabel}>Penanganan</span>
-            <span className={styles.tlTime}>—</span>
-          </li>
-          <li>
-            <span className={styles.tlDot} />
-            <span className={styles.tlLabel}>Selesai</span>
-            <span className={styles.tlTime}>—</span>
-          </li>
-        </ol>
-        <div className={styles.respon}>
-          <Icon name="user" size={12} /> Penanggung jawab: <b>{operator}</b>
         </div>
       </section>
     </div>

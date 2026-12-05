@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button, Icon, Select, Switch, useToast } from "@/components/ui";
 import type { SelectOption } from "@/components/ui";
 import { useTheme } from "@/context/ThemeContext";
@@ -7,7 +8,7 @@ import { roleLabel } from "@/constants/rbac";
 import { ACCENTS, DEFAULT_SETTINGS, applySettings, loadSettings, saveSettings } from "@/lib/settings";
 import type { AppSettings } from "@/lib/settings";
 import { BASE_URL } from "@/lib/api";
-import { IncidentNotifRows } from "./IncidentNotifRows";
+import { IncidentNotifRows, NotifLevelRow } from "./IncidentNotifRows";
 import styles from "./settings.module.css";
 
 type BoolKey = { [K in keyof AppSettings]: AppSettings[K] extends boolean ? K : never }[keyof AppSettings];
@@ -24,7 +25,7 @@ const CATEGORIES: CatMeta[] = [
   { key: "tampilan", label: "Tampilan", icon: "palette", desc: "Tema, warna aksen, dan kepadatan antarmuka." },
   { key: "cctv", label: "CCTV", icon: "cctv", desc: "Sumber stream dan tata letak dinding kamera." },
   { key: "peta", label: "Peta & Cuaca", icon: "map", desc: "Peta dasar, layer cuaca, dan jaringan FO." },
-  { key: "sos", label: "Notifikasi SOS", icon: "siren", desc: "Alarm dan notifikasi kejadian." },
+  { key: "notifikasi", label: "Notifikasi", icon: "bell", desc: "Tingkat notifikasi, alarm, dan pemberitahuan kejadian." },
   { key: "koneksi", label: "Koneksi", icon: "plug", desc: "Backend, autentikasi, dan realtime." },
   { key: "akun", label: "Akun", icon: "user", desc: "Identitas operator dan keamanan." }
 ];
@@ -36,7 +37,11 @@ export function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { capability } = useAuth();
 
-  const [cat, setCat] = useState("umum");
+  const [searchParams] = useSearchParams();
+  const [cat, setCat] = useState(() => {
+    const requested = searchParams.get("cat");
+    return requested && CATEGORIES.some((c) => c.key === requested) ? requested : "umum";
+  });
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [dirty, setDirty] = useState(false);
 
@@ -125,8 +130,10 @@ export function SettingsPage() {
               </>
             )}
 
-            {cat === "sos" && (
+            {cat === "notifikasi" && (
               <>
+                <NotifLevelRow />
+                <div className={styles.subHead}>Alarm & pemberitahuan SOS</div>
                 <ToggleRow label="Suara alarm" desc="Bunyikan alarm saat SOS baru." value={settings.alarmSound} onChange={(v) => setBool("alarmSound", v)} />
                 <ToggleRow label="Popup otomatis" desc="Buka worklist saat tiket baru masuk." value={settings.autoPopup} onChange={(v) => setBool("autoPopup", v)} />
                 <ToggleRow label="Notifikasi gerbang bermasalah" desc="Beri tahu saat gerbang error/offline." value={settings.gateNotif} onChange={(v) => setBool("gateNotif", v)} />

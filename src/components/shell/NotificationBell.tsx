@@ -12,6 +12,7 @@ import {
   incidentTypeLabel
 } from "@/lib/incidentAlerts";
 import { reporterName, sosPlace } from "@/lib/sosAlerts";
+import { sosBoardLink } from "@/lib/sosLinks";
 import { formatRelative } from "@/lib/format";
 import styles from "./NotificationBell.module.css";
 
@@ -70,7 +71,7 @@ export function NotificationBell() {
                       <DropdownMenu.Item
                         key={`sosnew-${s.sos_id}`}
                         className={styles.item}
-                        onSelect={() => navigate("/sos")}
+                        onSelect={() => navigate(sosBoardLink({ sos: s.sos_id }))}
                       >
                         <span className={`${styles.itemIcon} ${styles.sosIcon}`}>
                           <Icon name="siren" size={15} />
@@ -104,7 +105,7 @@ export function NotificationBell() {
                         key={t.ticket_no ?? i}
                         className={styles.item}
                         onSelect={() =>
-                          navigate(t.ticket_no ? `/sos?ticket=${encodeURIComponent(t.ticket_no)}` : "/sos")
+                          navigate(sosBoardLink({ ticket: t.ticket_no }))
                         }
                       >
                         <span className={`${styles.itemIcon} ${styles.sosIcon}`}>
@@ -143,7 +144,7 @@ export function NotificationBell() {
                         <DropdownMenu.Item
                           key={a.incident_id}
                           className={styles.item}
-                          onSelect={() => navigate(`/sos?aid=${a.incident_id}`)}
+                          onSelect={() => navigate(sosBoardLink({ aid: a.incident_id }))}
                         >
                           <span className={`${styles.itemIcon} ${styles.aiIcon}`} data-type={a.type}>
                             <Icon name={incidentTypeIcon(a.type)} size={15} />
@@ -171,9 +172,14 @@ export function NotificationBell() {
             )}
           </div>
 
-          <DropdownMenu.Item className={styles.footer} onSelect={() => navigate("/sos")}>
+          <DropdownMenu.Item className={styles.footer} onSelect={() => navigate(sosBoardLink())}>
             <Icon name="list-checks" size={14} />
             Buka Worklist SOS
+          </DropdownMenu.Item>
+
+          <DropdownMenu.Item className={styles.footer} onSelect={() => navigate("/pengaturan?cat=notifikasi")}>
+            <Icon name="settings" size={14} />
+            Pengaturan notifikasi
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

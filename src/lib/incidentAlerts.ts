@@ -12,7 +12,7 @@
 import { api, getToken, BASE_URL } from "@/lib/api";
 
 /** Jenis insiden yang dideteksi AI. */
-export type IncidentType = "macet" | "berhenti" | "orang" | "pemeliharaan";
+export type IncidentType = "macet" | "berhenti" | "orang" | "pemeliharaan" | "antrean";
 
 export interface IncidentCamera {
   id: string | number;
@@ -48,6 +48,11 @@ export interface IncidentAlert {
   clip_url?: string | null;
   webhook_sent_at: string | null;
   camera: IncidentCamera | null;
+  /** Status aksi operator (diisi backend incident-ai-action). */
+  verified?: boolean;
+  verdict?: IncidentVerdict | null;
+  escalated?: boolean;
+  escalation_ref?: string | null;
 }
 
 /** Label jenis insiden (Bahasa Indonesia). */
@@ -55,7 +60,8 @@ export const INCIDENT_TYPE_LABEL: Record<IncidentType, string> = {
   macet: "Macet",
   berhenti: "Kendaraan Berhenti",
   orang: "Orang di Jalur",
-  pemeliharaan: "Pemeliharaan"
+  pemeliharaan: "Pemeliharaan",
+  antrean: "Antrean Gerbang"
 };
 
 /** Ikon Lucide per jenis insiden (sejajar primitif Icon repo). */
@@ -63,7 +69,8 @@ export const INCIDENT_TYPE_ICON: Record<IncidentType, string> = {
   macet: "traffic-cone",
   berhenti: "car-front",
   orang: "person-standing",
-  pemeliharaan: "wrench"
+  pemeliharaan: "wrench",
+  antrean: "fence"
 };
 
 export function incidentTypeLabel(type: string | null | undefined): string {
@@ -78,7 +85,15 @@ export function incidentTypeIcon(type: string | null | undefined): string {
 
 /** Nama tampil kartu: label kustom bila ada, selain itu label jenis. */
 export function incidentTitle(a: IncidentAlert): string {
-  return a.label?.trim() || incidentTypeLabel(a.type);
+  const l = a.label?.trim();
+  if (!l) return incidentTypeLabel(a.type);
+  const ln = l.toLowerCase();
+  // Abaikan label yang hanya mengulang nama jenis (mis. type "antrean" label "antrean")
+  // agar judul kartu memakai label berbahasa Indonesia yang rapi.
+  if (ln === String(a.type || "").toLowerCase() || ln === incidentTypeLabel(a.type).toLowerCase()) {
+    return incidentTypeLabel(a.type);
+  }
+  return l;
 }
 
 /**
@@ -89,7 +104,8 @@ export function incidentTitle(a: IncidentAlert): string {
 export function detectedLabel(a: IncidentAlert): string | null {
   const l = a.label?.trim();
   if (!l) return null;
-  if (l.toLowerCase() === incidentTypeLabel(a.type).toLowerCase()) return null;
+  const ln = l.toLowerCase();
+  if (ln === incidentTypeLabel(a.type).toLowerCase() || ln === String(a.type || "").toLowerCase()) return null;
   return l;
 }
 
@@ -103,6 +119,19 @@ export function confidencePercent(confidence: number | null | undefined): number
 export async function getIncidentAlerts(): Promise<IncidentAlert[]> {
   const data = await api.get<IncidentAlert[]>("/incident-alerts");
   return Array.isArray(data) ? data : [];
+}
+
+/**
+ * Ambil satu insiden AI berdasarkan id (untuk media di detail tiket eskalasi).
+ * Tetap mengembalikan insiden walau sudah dieskalasi/menua. null bila gagal/404.
+ */
+export async function fetchIncidentById(id: number): Promise<IncidentAlert | null> {
+  if (!Number.isInteger(id) || id <= 0) return null;
+  try {
+    return await api.get<IncidentAlert>(`/incident-alerts/${id}`);
+  } catch {
+    return null;
+  }
 }
 
 export interface IncidentHistoryParams {
@@ -186,10 +215,12 @@ export const INCIDENT_VERDICTS: Array<{
 ];
 
 /**
- * Flag fitur: aksi verifikasi & eskalasi AID. Tetap false sampai backend
- * menyediakan endpoint verify/escalate; UI tombol tampil namun nonaktif.
+ * Flag fitur: aksi verifikasi & eskalasi AID. Backend menyediakan
+ *   PATCH /api/incident-alerts/:id/verify   { verdict, note? }
+ *   POST  /api/incident-alerts/:id/escalate { note? }
+ * (permission incident.alert.act). Aktif.
  */
-export const AID_ACTIONS_ENABLED = false;
+export const AID_ACTIONS_ENABLED = true;
 
 /** Verifikasi alert (Fase 2). PATCH /incident-alerts/:id/verify. */
 export function verifyIncident(

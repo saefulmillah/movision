@@ -475,7 +475,7 @@
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--r-2xl);
-  padding: 18px;
+  padding: 14px 16px;
 }
 .dHeadTop {
   display: flex;
@@ -485,22 +485,330 @@
   flex-wrap: wrap;
 }
 .dTitle {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--text);
+  line-height: 1.2;
 }
 .dSub {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   margin-top: 4px;
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
 }
+.dSub span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .dActions {
   display: flex;
+  gap: 8px;
+}
+
+/* ===== Header compact (2 kolom): identitas kiri · badge+aksi kanan ===== */
+.dHeadCompact {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.dHeadLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.dHeadRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 10px;
-  margin-top: 16px;
+  flex: 0 0 auto;
+}
+.dBadges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+/* Footer aksi header: garis pemisah di atas, tombol rata kanan. */
+.dFooter {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 560px) {
+  .dFooter > * {
+    flex: 1 1 auto;
+  }
+}
+/* Baris pelapor ringkas di bawah subjudul. */
+.dReporterLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  min-width: 0;
+}
+.dReporterLine .reporterName {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ===== Stepper tahap insiden (atas) — selaras dgn panel detail insiden ===== */
+.stepPanel {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2xl);
+  padding: 10px 14px;
+}
+.stepTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.stepHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.stepPj {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  min-width: 0;
+}
+.stepPj b {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stepTimeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 4px;
+}
+.stepTimeline li {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  padding-top: 15px;
+  min-width: 0;
+}
+.stepTimeline li:last-child {
+  flex: 0 0 auto;
+}
+.stepDot {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 2px solid var(--line-strong);
+}
+.stepTimeline li[data-state="done"] .stepDot { background: var(--sem-green); border-color: var(--sem-green); }
+.stepTimeline li[data-state="active"] .stepDot { background: var(--st-blue); border-color: var(--st-blue); }
+.stepTimeline li[data-state="pending"] .stepDot { background: var(--sem-amber); border-color: var(--sem-amber); }
+.stepTimeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 11px;
+  right: 0;
+  height: 2px;
+  background: var(--line);
+}
+.stepTimeline li[data-state="done"]::before { background: var(--sem-green); }
+.stepLabel { font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
+.stepStatus {
+  align-self: flex-start;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.stepStatus[data-state="done"] { color: var(--sem-green); background: color-mix(in srgb, var(--sem-green) 14%, transparent); }
+.stepStatus[data-state="active"] { color: var(--st-blue); background: color-mix(in srgb, var(--st-blue) 14%, transparent); }
+.stepStatus[data-state="pending"] { color: var(--sem-amber); background: color-mix(in srgb, var(--sem-amber) 16%, transparent); }
+.stepStatus[data-state="muted"] { color: var(--text-faint); background: var(--surface-1); }
+@media (max-width: 860px) {
+  .stepTimeline { flex-wrap: wrap; }
+}
+
+/* Banner status saat ini (kalimat detail tahap aktif). */
+.stepBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: var(--r-lg);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+}
+.stepBanner b { font-weight: 600; }
+.stepBanner :global(.icon) { flex: none; color: var(--text-muted); }
+.stepBanner[data-state="active"] {
+  border-left-color: var(--st-blue);
+  background: color-mix(in srgb, var(--st-blue) 8%, var(--surface-1));
+}
+.stepBanner[data-state="active"] :global(.icon) { color: var(--st-blue); }
+.stepBanner[data-state="pending"] {
+  border-left-color: var(--sem-amber);
+  background: color-mix(in srgb, var(--sem-amber) 9%, var(--surface-1));
+}
+.stepBanner[data-state="pending"] :global(.icon) { color: var(--sem-amber); }
+.stepBanner[data-state="done"] {
+  border-left-color: var(--sem-green);
+  background: color-mix(in srgb, var(--sem-green) 8%, var(--surface-1));
+}
+.stepBanner[data-state="done"] :global(.icon) { color: var(--sem-green); }
+
+/* Baris meta di bawah nomor tiket: status pill + badge AI + kata status.
+   Dipisah dari .dHeadTop agar chip tak terpotong pada panel sempit. */
+.dHeadMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.statusWord {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+/* Baris atas header: id tiket (kiri) + pelapor di pojok kanan (mengisi ruang
+   kosong). Label status TIDAK di sini — ia baris penuh di bawah, agar tak tertutup. */
+.dHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+/* Pelapor ringkas di pojok kanan atas: avatar kecil + nama + kontak sejajar. */
+.dReporter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  max-width: 260px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  font-size: var(--fs-sm);
+  min-width: 0;
+}
+.dReporterIcon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  font-weight: 600;
+  font-size: var(--fs-micro);
+  flex: none;
+}
+.dReporterIcon[data-ai] {
+  background: color-mix(in srgb, var(--st-blue) 18%, transparent);
+  color: var(--st-blue);
+}
+.reporterSep {
+  color: var(--text-faint);
+  flex: none;
+}
+/* Di dalam .dReporter nama & kontak sejajar (tanpa blok vertikal) — kontak boleh
+   menyusut/elipsis bila ruang sempit. */
+.dReporter .reporterName {
+  flex: none;
+}
+.dReporter .reporterPhone {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Kamera insiden (tiket hasil eskalasi insiden AI) */
+.incCamCap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.incCam {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sp-4);
+}
+.incCamTile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.incCamTile > *:not(figcaption) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+  background: #000;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.incCamEmpty {
+  display: grid;
+  place-items: center;
+  color: var(--text-faint);
+  background: var(--surface-3);
+}
+.incCamTileCap {
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .cardsRow {
@@ -525,6 +833,24 @@
   color: var(--nav-active-text);
   font-weight: 600;
   flex: none;
+}
+/* Pelapor asal deteksi AI/CCTV. */
+.reporterAvatar[data-ai] {
+  background: color-mix(in srgb, var(--st-blue) 18%, transparent);
+  color: var(--st-blue);
+}
+/* Penanda ringkas "AI" di header tiket hasil eskalasi insiden AI. */
+.aiTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--st-blue);
+  background: color-mix(in srgb, var(--st-blue) 16%, transparent);
 }
 .reporterName {
   font-size: var(--fs-body);
@@ -579,6 +905,37 @@
   border-radius: 999px;
   border: 2px solid var(--sem-red);
   animation: pulse 1.8s infinite;
+}
+
+/* Aturan konfirmasi pada Smart Response saat kosong. */
+.srRules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-width: 440px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+}
+.srRule {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.srRule b {
+  color: var(--text);
+  font-weight: 600;
+}
+.srRule :global(.icon) {
+  flex: none;
+  margin-top: 1px;
+  color: var(--st-blue);
 }
 
 /* Smart Response */

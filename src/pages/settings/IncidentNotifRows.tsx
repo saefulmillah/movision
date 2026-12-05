@@ -1,24 +1,61 @@
 import { Icon, Select, Switch } from "@/components/ui";
 import type { SelectOption } from "@/components/ui";
+import { useNotifPrefs } from "@/context/NotifPrefsContext";
 import { INCIDENT_TYPE_LABEL, incidentTypeIcon } from "@/lib/incidentAlerts";
-import {
-  INCIDENT_TYPES,
-  SOUND_OPTIONS,
-  soundUrl,
-  useIncidentNotifPrefs
-} from "@/lib/incidentNotifPrefs";
-import type { SoundKey } from "@/lib/incidentNotifPrefs";
+import { INCIDENT_TYPES, LEVEL_LABEL, SOUND_OPTIONS, soundUrl } from "@/lib/incidentNotifPrefs";
+import type { NotifLevel, SoundKey } from "@/lib/incidentNotifPrefs";
 import { playOnce } from "@/lib/useAlertSound";
 import styles from "./settings.module.css";
 
 const soundSelectOptions: SelectOption[] = SOUND_OPTIONS.map((s) => ({ value: s.key, label: s.label }));
 
+const LEVEL_DESC: Record<"siaga" | "standar" | "senyap", string> = {
+  siaga: "Notifikasi tetap tampil sampai ditutup disertai suara berulang. Untuk petugas Senkom.",
+  standar: "Notifikasi hilang otomatis setelah beberapa detik, dengan suara sekali.",
+  senyap: "Tanpa pop-up & suara — kejadian tetap tercatat di lonceng notifikasi."
+};
+
 /**
- * Baris pengaturan notifikasi Insiden AI untuk kategori "Notifikasi SOS" di
+ * Baris "Tingkat notifikasi": kontrol utama seberapa memaksa notifikasi insiden
+ * & SOS. "Ikuti peran" memakai default sesuai peran akun (Senkom = Siaga penuh,
+ * lainnya = Senyap). Tersimpan langsung & reaktif.
+ */
+export function NotifLevelRow() {
+  const { prefs, save, roleDefaultLevel: roleDefault } = useNotifPrefs();
+  const effective = prefs.level === "auto" ? roleDefault : prefs.level;
+
+  const options: SelectOption[] = [
+    { value: "auto", label: `Ikuti peran (${LEVEL_LABEL[roleDefault]})` },
+    { value: "siaga", label: LEVEL_LABEL.siaga },
+    { value: "standar", label: LEVEL_LABEL.standar },
+    { value: "senyap", label: LEVEL_LABEL.senyap }
+  ];
+
+  return (
+    <div className={styles.row}>
+      <div className={styles.rowMain}>
+        <div className={styles.rowLabel}>Tingkat notifikasi</div>
+        <div className={styles.rowDesc}>{LEVEL_DESC[effective]}</div>
+      </div>
+      <div className={styles.rowControl}>
+        <Select
+          icon="bell"
+          ariaLabel="Tingkat notifikasi"
+          value={prefs.level}
+          onValueChange={(v) => save({ ...prefs, level: v as NotifLevel })}
+          options={options}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Baris pengaturan notifikasi Insiden AI untuk kategori "Notifikasi" di
  * halaman Pengaturan. Perubahan tersimpan langsung (localStorage) & reaktif.
  */
 export function IncidentNotifRows() {
-  const [prefs, save] = useIncidentNotifPrefs();
+  const { prefs, save } = useNotifPrefs();
 
   return (
     <>

@@ -1,13 +1,16 @@
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { useIncidentAlerts } from "@/context/IncidentAlertsContext";
 import { usePresentation } from "@/context/PresentationContext";
-import { useAlertSound } from "@/lib/useAlertSound";
-import { useIncidentNotifPrefs, soundUrl } from "@/lib/incidentNotifPrefs";
+import { useNotifPrefs } from "@/context/NotifPrefsContext";
+import { useAlertSound, playOnce } from "@/lib/useAlertSound";
+import { soundUrl } from "@/lib/incidentNotifPrefs";
 import { confidencePercent, detectedLabel, incidentTypeIcon, incidentTypeLabel } from "@/lib/incidentAlerts";
 import type { IncidentAlert } from "@/lib/incidentAlerts";
 import { useIncidentThumb } from "@/lib/useIncidentThumb";
 import { formatRelative } from "@/lib/format";
+import { sosBoardLink } from "@/lib/sosLinks";
 import styles from "./IncidentToasts.module.css";
 
 /** Thumbnail kecil deteksi untuk toast; fallback ke ikon jenis bila tak ada. */
@@ -27,28 +30,74 @@ function ToastThumb({ a }: { a: IncidentAlert }) {
   );
 }
 
-const VISIBLE = 5;
+const VISIBLE = 3;
+/** Lama toast bertahan di mode "standar" sebelum hilang sendiri. */
+const AUTO_DISMISS_MS = 10000;
 
 /**
- * Tumpukan notifikasi insiden AI baru di pojok kanan atas. Bertahan sampai
- * di-dismiss (tidak auto-hilang). Hanya jenis yang diaktifkan di pengaturan
- * yang muncul; suara berulang per jenis selama ada notifikasi. DINONAKTIFKAN
- * sepenuhnya saat mode presentasi (tanpa notifikasi & tanpa suara).
+ * Tumpukan notifikasi insiden AI baru di pojok kanan atas. Perilakunya mengikuti
+ * "Tingkat notifikasi" (lihat Pengaturan › Notifikasi):
+ * - siaga  : bertahan sampai di-dismiss + suara berulang.
+ * - standar: hilang otomatis setelah beberapa detik + suara sekali per insiden.
+ * - senyap : tidak tampil & tanpa suara (kejadian tetap ada di lonceng).
+ * Hanya jenis yang diaktifkan di pengaturan yang muncul. DINONAKTIFKAN sepenuhnya
+ * saat mode presentasi.
  */
 export function IncidentToasts() {
   const navigate = useNavigate();
   const { notifications, dismissNotification, dismissAllNotifications } = useIncidentAlerts();
   const { mode } = usePresentation();
-  const [prefs] = useIncidentNotifPrefs();
+  const { prefs, level } = useNotifPrefs();
 
   const presenting = mode === "present";
-  // Hanya jenis yang diaktifkan di pengaturan.
-  const visible = presenting ? [] : notifications.filter((a) => prefs.enabled[a.type]);
 
-  // Suara: pakai suara jenis notifikasi terbaru; berulang selama ada & tidak presentasi.
-  const soundActive = !presenting && prefs.soundEnabled && visible.length > 0;
+  // Senyap atau presentasi: tak ada toast & tak ada suara (lonceng tetap jalan).
+  // Selain itu hanya jenis yang diaktifkan di pengaturan.
+  const visible = presenting || level === "senyap" ? [] : notifications.filter((a) => prefs.enabled[a.type]);
+
+  // Suara berulang hanya di mode siaga; mode standar berbunyi sekali (di effect).
+  const soundLooping = !presenting && prefs.soundEnabled && level === "siaga" && visible.length > 0;
   const activeSound = visible.length > 0 ? soundUrl(prefs.sound[visible[0].type]) : soundUrl("chime");
-  useAlertSound(soundActive, activeSound);
+  useAlertSound(soundLooping, activeSound);
+
+  // Mode standar: bunyi sekali saat insiden baru muncul + jadwalkan auto-dismiss.
+  const visibleRef = useRef<IncidentAlert[]>(visible);
+  visibleRef.current = visible;
+  const prevIds = useRef<Set<number>>(new Set());
+  const timers = useRef<Map<number, number>>(new Map());
+  const idsKey = visible.map((a) => a.incident_id).join(",");
+
+  useEffect(() => {
+    const list = visibleRef.current;
+    if (level === "standar") {
+      if (prefs.soundEnabled) {
+        const fresh = list.filter((a) => !prevIds.current.has(a.incident_id));
+        if (fresh.length) playOnce(soundUrl(prefs.sound[fresh[0].type]));
+      }
+      for (const a of list) {
+        if (timers.current.has(a.incident_id)) continue;
+        const t = window.setTimeout(() => {
+          dismissNotification(a.incident_id);
+          timers.current.delete(a.incident_id);
+        }, AUTO_DISMISS_MS);
+        timers.current.set(a.incident_id, t);
+      }
+    } else {
+      // Siaga/senyap: tak ada auto-dismiss — batalkan timer yang tersisa.
+      for (const t of timers.current.values()) window.clearTimeout(t);
+      timers.current.clear();
+    }
+    prevIds.current = new Set(list.map((a) => a.incident_id));
+  }, [idsKey, level, prefs.soundEnabled, prefs.sound, dismissNotification]);
+
+  // Bersihkan timer saat unmount.
+  useEffect(() => {
+    const t = timers.current;
+    return () => {
+      for (const id of t.values()) window.clearTimeout(id);
+      t.clear();
+    };
+  }, []);
 
   if (visible.length === 0) return null;
 
@@ -57,7 +106,7 @@ export function IncidentToasts() {
 
   const open = (incidentId: number) => {
     dismissNotification(incidentId);
-    navigate(`/sos?aid=${incidentId}`);
+    navigate(sosBoardLink({ aid: incidentId }));
   };
 
   return (
@@ -108,8 +157,8 @@ export function IncidentToasts() {
       })}
 
       {extra > 0 && (
-        <button className={styles.more} onClick={() => navigate("/sos")} type="button">
-          +{extra} notifikasi lainnya — buka worklist
+        <button className={styles.more} onClick={() => navigate(sosBoardLink())} type="button">
+          +{extra} notifikasi lainnya — buka papan SOS & Insiden
         </button>
       )}
     </div>

@@ -6,6 +6,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useSse } from "@/context/SseContext";
 import { useClock } from "@/lib/useClock";
 import type { MenuNode } from "@/types/api";
+import { menuOwnsPath } from "@/lib/menuRoutes";
 import styles from "./TopBar.module.css";
 
 interface TopBarProps {
@@ -15,7 +16,7 @@ interface TopBarProps {
 
 function findMenuName(nodes: MenuNode[], pathname: string): string | null {
   for (const node of nodes) {
-    if (node.route_path && node.route_path === pathname) return node.menu_name;
+    if (menuOwnsPath(node, pathname)) return node.menu_name;
     if (node.children?.length) {
       const inner = findMenuName(node.children, pathname);
       if (inner) return inner;
