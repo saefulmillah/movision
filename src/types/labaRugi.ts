@@ -88,6 +88,10 @@ export interface LrBreakdown {
   entity: Record<string, EntityBreakdown>;
   /** Breakdown "periode ini" (bulan tunggal) per entitas. */
   entity_month?: Record<string, EntityBreakdown>;
+  /** Breakdown kolom RKK bulan berikutnya (rencana) per entitas. */
+  entity_rkk?: Record<string, EntityBreakdown>;
+  /** Breakdown kolom RKK s.d bulan berikutnya per entitas. */
+  entity_rkk_sd?: Record<string, EntityBreakdown>;
   konsol: Record<string, EntityBreakdown>;
 }
 
@@ -108,8 +112,15 @@ export interface PeriodData {
   entities: Record<string, EntityData>;
   /** "Periode ini" (bulan tunggal) per entitas = SD periode ini − SD periode lalu. */
   entities_month?: Record<string, EntityData>;
+  /** Per entitas, kolom RKK bulan berikutnya (rencana): {account_id: [rkap, rkk]}. */
+  entities_rkk?: Record<string, EntityData>;
+  /** Per entitas, kolom RKK s.d bulan berikutnya. */
+  entities_rkk_sd?: Record<string, EntityData>;
   /** Label bulan tunggal, mis. "September 2026". */
   period_month_label?: string | null;
+  /** Label kolom RKK = bulan BERIKUTNYA (rencana) & s.d-nya. */
+  rkk_label?: string | null;
+  rkk_sd_label?: string | null;
   konsol: Record<string, EntityData>;
   breakdown?: LrBreakdown;
   validation?: ValidationResult | null;

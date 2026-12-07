@@ -26,7 +26,7 @@ interface LrTableSlideProps {
   fontScale?: number;
 }
 
-type Period = "konsol" | "month" | "sd";
+type Period = "konsol" | "month" | "sd" | "rkk" | "rkk_sd";
 
 interface Col {
   key: string;
@@ -45,18 +45,18 @@ interface Group {
   code: string;
   label: string;
   tint: string;
-  open: boolean;
-  canOpen: boolean;
-  span: number; // 2 (collapsed) atau 4 (expanded)
+  span: number; // jumlah kolom = (#periode) × 2
+  periods: { label: string; period: Period }[];
 }
 
 export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 1 }: LrTableSlideProps) {
   const isGrouped = view !== "konsol";
   const [expanded, setExpanded] = useState<Record<string, boolean>>({}); // breakdown vertikal per akun
-  const [monthOpen, setMonthOpen] = useState<Record<string, boolean>>({}); // periode-ini per entitas
 
   const monthLabelShort = (data?.period_month_label || "").replace(/\s*20\d\d$/, "");
   const sdLabelShort = monthLabelShort ? `s.d ${monthLabelShort}` : "s.d";
+  const rkkLabelShort = (data?.rkk_label || "").replace(/\s*20\d\d$/, "");
+  const rkkSdLabelShort = rkkLabelShort ? `s.d ${rkkLabelShort}` : "";
 
   const { cols, groups } = useMemo(() => {
     if (!data) return { cols: [] as Col[], groups: [] as Group[] };
@@ -76,58 +76,72 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
       }));
       return { cols: konsolCols, groups: [] as Group[] };
     }
+    // Rencana kolom per entitas, URUT: bulan (REAL) · s.d bulan (REAL) · RKK bulan
+    // berikutnya (RKK) · s.d RKK (RKK). Tiap periode ditampilkan hanya bila datanya ada.
+    const plan = ([
+      { period: "month" as Period, label: monthLabelShort || "Bulan", src: data.entities_month, real: "REAL" },
+      { period: "sd" as Period, label: sdLabelShort, src: data.entities, real: "REAL" },
+      { period: "rkk" as Period, label: rkkLabelShort, src: data.entities_rkk, real: "RKK" },
+      { period: "rkk_sd" as Period, label: rkkSdLabelShort, src: data.entities_rkk_sd, real: "RKK" }
+    ] as { period: Period; label: string; src?: Record<string, EntityData>; real: string }[]).filter((p) => p.label);
     const outCols: Col[] = [];
     const outGroups: Group[] = [];
     for (const e of base) {
-      const canOpen = !!data.entities_month?.[e.code];
-      const open = canOpen && !!monthOpen[e.code];
-      if (open) {
+      let periods = plan.filter((p) => p.src && p.src[e.code]);
+      if (periods.length === 0) periods = [{ period: "sd" as Period, label: sdLabelShort, src: data.entities, real: "REAL" }];
+      periods.forEach((p, i) => {
         outCols.push({
-          key: `${e.code}-m`, label: monthLabelShort || "Bulan", tint: e.tint,
-          data: data.entities_month![e.code], realLabel: "REAL", period: "month",
-          code: e.code, entityCode: e.code, groupFirst: true, isMonth: true
+          key: `${e.code}-${p.period}`,
+          label: p.label,
+          tint: e.tint,
+          data: (p.src && p.src[e.code]) || e.data,
+          realLabel: p.real,
+          period: p.period,
+          code: e.code,
+          entityCode: e.code,
+          groupFirst: i === 0,
+          isMonth: false
         });
-        outCols.push({
-          key: `${e.code}-sd`, label: sdLabelShort, tint: e.tint,
-          data: e.data, realLabel: e.realLabel, period: "sd",
-          code: e.code, entityCode: e.code, groupFirst: false, isMonth: false
-        });
-      } else {
-        outCols.push({
-          key: `${e.code}-sd`, label: e.label, tint: e.tint,
-          data: e.data, realLabel: e.realLabel, period: "sd",
-          code: e.code, entityCode: e.code, groupFirst: true, isMonth: false
-        });
-      }
-      outGroups.push({ code: e.code, label: e.label, tint: e.tint, open, canOpen, span: open ? 4 : 2 });
+      });
+      outGroups.push({
+        code: e.code,
+        label: e.label,
+        tint: e.tint,
+        span: periods.length * 2,
+        periods: periods.map((p) => ({ label: p.label, period: p.period }))
+      });
     }
     return { cols: outCols, groups: outGroups };
-  }, [data, view, isGrouped, monthOpen, monthLabelShort, sdLabelShort]);
+  }, [data, view, isGrouped, monthLabelShort, sdLabelShort, rkkLabelShort, rkkSdLabelShort]);
 
   const itemsOf = (col: Col, id: string): BreakdownItem[] => {
+    const bd = data?.breakdown;
     const map =
       col.period === "konsol"
-        ? data?.breakdown?.konsol
-        : col.isMonth
-          ? data?.breakdown?.entity_month
-          : data?.breakdown?.entity;
+        ? bd?.konsol
+        : col.period === "month"
+          ? bd?.entity_month
+          : col.period === "rkk"
+            ? bd?.entity_rkk
+            : col.period === "rkk_sd"
+              ? bd?.entity_rkk_sd
+              : bd?.entity;
     return map?.[col.code]?.[id] || [];
   };
   const canExpand = (id: string) => EXPANDABLE_PARENTS.includes(id) && cols.some((c) => itemsOf(c, id).length > 0);
   const repItems = (id: string) =>
     cols.map((c) => itemsOf(c, id)).reduce((a, b) => (b.length > a.length ? b : a), [] as BreakdownItem[]);
   const toggleRow = (id: string) => setExpanded((e) => ({ ...e, [id]: !e[id] }));
-  const toggleMonth = (code: string) => setMonthOpen((m) => ({ ...m, [code]: !m[code] }));
 
   const rowTypeClass = (type: string) =>
     type === "section" ? styles.rSection : type === "total" ? styles.rTotal : type === "hpp" ? styles.rHpp : styles.rSub;
 
   const headerRows = isGrouped ? 3 : 2;
   const grpCls = (c: Col) => (c.groupFirst ? styles.grp : styles.grpSub);
+  // Kolom RKK (rencana bulan berikutnya) ditandai tipe sub-kolom "RKK" di header →
+  // pembeda realisasi vs rencana. REAL = realisasi, RKK = rencana.
 
-  const footText = `${LR_FOOTNOTES[view]}${
-    isGrouped && groups.some((g) => g.canOpen) ? " · Klik header ruas/regional untuk menampilkan periode berjalan." : ""
-  }`.trim();
+  const footText = LR_FOOTNOTES[view];
 
   return (
     <SlideFrame
@@ -165,16 +179,11 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
                   ? groups.map((g) => (
                       <th
                         key={g.code}
-                        className={`${styles.hEntity} ${g.canOpen ? styles.hEntityClickable : ""}`}
+                        className={styles.hEntity}
                         colSpan={g.span}
                         style={{ background: `var(--lr-${g.tint})` }}
-                        onClick={g.canOpen ? () => toggleMonth(g.code) : undefined}
-                        title={g.canOpen ? (g.open ? "Sembunyikan periode ini" : "Tampilkan periode ini") : undefined}
                       >
-                        <span className={styles.entityHead}>
-                          {g.label}
-                          {g.canOpen && <span className={`${styles.chev} ${g.open ? styles.chevOpen : ""}`}>▸</span>}
-                        </span>
+                        <span className={styles.entityHead}>{g.label}</span>
                       </th>
                     ))
                   : cols.map((c) => (
@@ -186,22 +195,19 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
 
               {isGrouped && (
                 <tr>
-                  {groups.map((g) =>
-                    g.open ? (
-                      <Fragment key={g.code}>
-                        <th className={`${styles.hPeriod} ${styles.grp} ${styles.monthCell}`} colSpan={2}>
-                          {monthLabelShort || "Bulan"}
+                  {groups.map((g) => (
+                    <Fragment key={g.code}>
+                      {g.periods.map((p, i) => (
+                        <th
+                          key={`${g.code}-${p.period}`}
+                          className={`${styles.hPeriod} ${i === 0 ? styles.grp : styles.grpSub}`}
+                          colSpan={2}
+                        >
+                          {p.label}
                         </th>
-                        <th className={`${styles.hPeriod} ${styles.grpSub}`} colSpan={2}>
-                          {sdLabelShort}
-                        </th>
-                      </Fragment>
-                    ) : (
-                      <th key={g.code} className={`${styles.hPeriod} ${styles.grp}`} colSpan={2}>
-                        {sdLabelShort}
-                      </th>
-                    )
-                  )}
+                      ))}
+                    </Fragment>
+                  ))}
                 </tr>
               )}
 
