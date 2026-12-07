@@ -47,15 +47,26 @@ interface Group {
   tint: string;
   span: number; // jumlah kolom = (#periode) × 2
   periods: { label: string; period: Period }[];
+  /** Punya kolom rencana (RKK) yang bisa di-toggle lewat klik header. */
+  expandable: boolean;
+  /** Kolom rencana (RKK) sedang ditampilkan. */
+  open: boolean;
+}
+
+/** Seragamkan kapitalisasi label bulan jadi Title Case: "DESEMBER"→"Desember", "November"→"November". */
+function titleCaseMonth(s: string): string {
+  return s.replace(/\p{L}+/gu, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
 }
 
 export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 1 }: LrTableSlideProps) {
   const isGrouped = view !== "konsol";
   const [expanded, setExpanded] = useState<Record<string, boolean>>({}); // breakdown vertikal per akun
+  const [rkkOpen, setRkkOpen] = useState<Record<string, boolean>>({}); // kolom rencana (RKK) per ruas
+  const toggleRkk = (code: string) => setRkkOpen((s) => ({ ...s, [code]: !s[code] }));
 
-  const monthLabelShort = (data?.period_month_label || "").replace(/\s*20\d\d$/, "");
+  const monthLabelShort = titleCaseMonth((data?.period_month_label || "").replace(/\s*20\d\d$/, ""));
   const sdLabelShort = monthLabelShort ? `s.d ${monthLabelShort}` : "s.d";
-  const rkkLabelShort = (data?.rkk_label || "").replace(/\s*20\d\d$/, "");
+  const rkkLabelShort = titleCaseMonth((data?.rkk_label || "").replace(/\s*20\d\d$/, ""));
   const rkkSdLabelShort = rkkLabelShort ? `s.d ${rkkLabelShort}` : "";
 
   const { cols, groups } = useMemo(() => {
@@ -87,7 +98,14 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
     const outCols: Col[] = [];
     const outGroups: Group[] = [];
     for (const e of base) {
-      let periods = plan.filter((p) => p.src && p.src[e.code]);
+      // Periode yang punya data, dipecah: realisasi (bulan & s.d bulan) vs rencana (RKK & s.d RKK).
+      const avail = plan.filter((p) => p.src && p.src[e.code]);
+      const realP = avail.filter((p) => p.period === "month" || p.period === "sd");
+      const rkkP = avail.filter((p) => p.period === "rkk" || p.period === "rkk_sd");
+      // Kolom rencana (RKK) hanya di-toggle lewat klik header bila realisasi & rencana sama-sama ada.
+      const expandable = realP.length > 0 && rkkP.length > 0;
+      const open = !!rkkOpen[e.code];
+      let periods = !expandable ? avail : open ? [...realP, ...rkkP] : realP;
       if (periods.length === 0) periods = [{ period: "sd" as Period, label: sdLabelShort, src: data.entities, real: "REAL" }];
       periods.forEach((p, i) => {
         outCols.push({
@@ -108,11 +126,13 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
         label: e.label,
         tint: e.tint,
         span: periods.length * 2,
-        periods: periods.map((p) => ({ label: p.label, period: p.period }))
+        periods: periods.map((p) => ({ label: p.label, period: p.period })),
+        expandable,
+        open
       });
     }
     return { cols: outCols, groups: outGroups };
-  }, [data, view, isGrouped, monthLabelShort, sdLabelShort, rkkLabelShort, rkkSdLabelShort]);
+  }, [data, view, isGrouped, rkkOpen, monthLabelShort, sdLabelShort, rkkLabelShort, rkkSdLabelShort]);
 
   const itemsOf = (col: Col, id: string): BreakdownItem[] => {
     const bd = data?.breakdown;
@@ -179,11 +199,37 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
                   ? groups.map((g) => (
                       <th
                         key={g.code}
-                        className={styles.hEntity}
+                        className={`${styles.hEntity} ${g.expandable ? styles.hEntityClickable : ""}`}
                         colSpan={g.span}
                         style={{ background: `var(--lr-${g.tint})` }}
+                        onClick={g.expandable ? () => toggleRkk(g.code) : undefined}
+                        role={g.expandable ? "button" : undefined}
+                        tabIndex={g.expandable ? 0 : undefined}
+                        aria-expanded={g.expandable ? g.open : undefined}
+                        title={
+                          g.expandable
+                            ? g.open
+                              ? "Sembunyikan kolom rencana (RKK)"
+                              : "Tampilkan kolom rencana (RKK)"
+                            : undefined
+                        }
+                        onKeyDown={
+                          g.expandable
+                            ? (ev) => {
+                                if (ev.key === "Enter" || ev.key === " ") {
+                                  ev.preventDefault();
+                                  toggleRkk(g.code);
+                                }
+                              }
+                            : undefined
+                        }
                       >
-                        <span className={styles.entityHead}>{g.label}</span>
+                        <span className={styles.entityHead}>
+                          {g.expandable && (
+                            <span className={`${styles.chev} ${g.open ? styles.chevOpen : ""}`}>▸</span>
+                          )}
+                          {g.label}
+                        </span>
                       </th>
                     ))
                   : cols.map((c) => (
