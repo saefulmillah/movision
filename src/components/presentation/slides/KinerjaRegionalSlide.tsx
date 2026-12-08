@@ -3,6 +3,7 @@ import { Bar, BarChart, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, 
 import type { CSSProperties } from "react";
 import { EmptyState } from "@/components/ui";
 import { SlideFrame } from "@/components/presentation/SlideFrame";
+import { useChartAnimation } from "@/components/presentation/chartAnimation";
 import type { KinerjaRegionalData, TrafficRow } from "@/lib/kinerjaRegional";
 import type { Cell, EntityData } from "@/types/labaRugi";
 import { toOperationalRuas } from "@/lib/ruasAlias";
@@ -407,6 +408,7 @@ function VBarLabel(color: string, size: number) {
 }
 
 function PnlMiniChart({ entities, metric, showSept, fs = 1 }: { entities: PnlEntity[]; metric: string; showSept: boolean; fs?: number }) {
+  const anim = useChartAnimation();
   const rows = entities.map((e) => {
     const s = cell(e.sd, metric);
     const m = cell(e.month, metric);
@@ -449,18 +451,18 @@ function PnlMiniChart({ entities, metric, showSept, fs = 1 }: { entities: PnlEnt
         />
         {showSept && (
           <>
-            <Bar dataKey="rkapMo" name="rkapMo" fill={PNL_COLORS.rkapMo} radius={[2, 2, 0, 0]} maxBarSize={14} isAnimationActive animationDuration={650} animationEasing="ease-out">
+            <Bar dataKey="rkapMo" name="rkapMo" fill={PNL_COLORS.rkapMo} radius={[2, 2, 0, 0]} maxBarSize={14} isAnimationActive={anim} animationDuration={650} animationEasing="ease-out">
               <LabelList dataKey="rkapMo" content={VBarLabel(PNL_COLORS.rkapMo, lblSize)} />
             </Bar>
-            <Bar dataKey="realMo" name="realMo" fill={PNL_COLORS.realMo} radius={[2, 2, 0, 0]} maxBarSize={14} isAnimationActive animationDuration={650} animationEasing="ease-out">
+            <Bar dataKey="realMo" name="realMo" fill={PNL_COLORS.realMo} radius={[2, 2, 0, 0]} maxBarSize={14} isAnimationActive={anim} animationDuration={650} animationEasing="ease-out">
               <LabelList dataKey="realMo" content={VBarLabel(PNL_COLORS.realMo, lblSize)} />
             </Bar>
           </>
         )}
-        <Bar dataKey="rkapSd" name="rkapSd" fill={PNL_COLORS.rkapSd} radius={[2, 2, 0, 0]} maxBarSize={showSept ? 14 : 30} isAnimationActive animationDuration={650} animationEasing="ease-out">
+        <Bar dataKey="rkapSd" name="rkapSd" fill={PNL_COLORS.rkapSd} radius={[2, 2, 0, 0]} maxBarSize={showSept ? 14 : 30} isAnimationActive={anim} animationDuration={650} animationEasing="ease-out">
           <LabelList dataKey="rkapSd" content={VBarLabel(PNL_COLORS.rkapSd, lblSize)} />
         </Bar>
-        <Bar dataKey="realSd" name="realSd" fill={PNL_COLORS.realSd} radius={[2, 2, 0, 0]} maxBarSize={showSept ? 14 : 30} isAnimationActive animationDuration={650} animationEasing="ease-out">
+        <Bar dataKey="realSd" name="realSd" fill={PNL_COLORS.realSd} radius={[2, 2, 0, 0]} maxBarSize={showSept ? 14 : 30} isAnimationActive={anim} animationDuration={650} animationEasing="ease-out">
           <LabelList dataKey="realSd" content={VBarLabel(PNL_COLORS.realSd, lblSize)} />
         </Bar>
       </BarChart>
