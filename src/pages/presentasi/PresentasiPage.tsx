@@ -65,6 +65,15 @@ function AccordionSection({ open, onToggle, icon, title, badge, dot, children }:
   );
 }
 
+/** Ref callback STABIL (referensi modul) untuk auto-tinggi textarea judul kartu.
+ *  Dulu inline → React memanggilnya ulang di SETIAP render untuk setiap kartu
+ *  (tulis height + baca scrollHeight = forced layout berulang) → drag agenda lag. */
+function autoSizeTextarea(el: HTMLTextAreaElement | null): void {
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = `${el.scrollHeight}px`;
+}
+
 export function PresentasiPage() {
   const p = usePresentation();
   const auth = useAuth();
@@ -943,12 +952,7 @@ export function PresentasiPage() {
                         key={`${id}:${p.titles[id] ?? ""}`}
                         rows={1}
                         draggable={false}
-                        ref={(el) => {
-                          if (el) {
-                            el.style.height = "auto";
-                            el.style.height = `${el.scrollHeight}px`;
-                          }
-                        }}
+                        ref={autoSizeTextarea}
                         onInput={(e) => {
                           const el = e.currentTarget;
                           el.style.height = "auto";
@@ -1078,12 +1082,7 @@ export function PresentasiPage() {
                   key={`${id}:${p.titles[id] ?? ""}`}
                   rows={1}
                   draggable={false}
-                  ref={(el) => {
-                    if (el) {
-                      el.style.height = "auto";
-                      el.style.height = `${el.scrollHeight}px`;
-                    }
-                  }}
+                  ref={autoSizeTextarea}
                   onInput={(e) => {
                     const el = e.currentTarget;
                     el.style.height = "auto";
@@ -1108,12 +1107,7 @@ export function PresentasiPage() {
                     rows={1}
                     placeholder="Subjudul (opsional)"
                     draggable={false}
-                    ref={(el) => {
-                      if (el) {
-                        el.style.height = "auto";
-                        el.style.height = `${el.scrollHeight}px`;
-                      }
-                    }}
+                    ref={autoSizeTextarea}
                     onInput={(e) => {
                       const el = e.currentTarget;
                       el.style.height = "auto";
