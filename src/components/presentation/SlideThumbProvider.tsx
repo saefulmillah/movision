@@ -457,9 +457,14 @@ export function SlideThumbProvider({ children }: { children: ReactNode }) {
   }, [scopeKey, period]);
 
   // Pastikan snapshot termuat saat ada yang mengantre.
+  // JANGAN bergantung pada `p` (seluruh context): ensureSnapshot → setSnapshot →
+  // `p` baru → efek jalan lagi → loop render tanpa henti (dulu: seluruh halaman
+  // Presentasi re-render ±1,2 dtk berulang selama thumbnail dibuat). ensureSnapshot
+  // stabil (hanya berubah saat periode/scope berubah).
+  const ensureSnapshot = p.ensureSnapshot;
   useEffect(() => {
-    if (current) p.ensureSnapshot();
-  }, [current, p]);
+    if (current) ensureSnapshot();
+  }, [current, ensureSnapshot]);
 
   // Rasterisasi slide `current` setelah panggung luar-layar ter-render.
   useEffect(() => {

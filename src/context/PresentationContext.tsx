@@ -241,6 +241,8 @@ export function PresentationProvider({ children }: { children: ReactNode }) {
 
   // Cache snapshot per periode agar tidak fetch ulang saat bolak-balik.
   const snapCache = useRef<Map<string, PeriodSnapshot>>(new Map());
+  // Kunci snapshot yang sedang di-fetch (non-force) → cegah fetch ganda.
+  const snapInflight = useRef<string | null>(null);
 
   // Sinkronisasi agenda per scope (server). saveTimerRef men-debounce PUT agar
   // tidak spam saat drag/ketik.
@@ -496,10 +498,17 @@ export function PresentationProvider({ children }: { children: ReactNode }) {
     if (!force) {
       const cached = snapCache.current.get(cacheKey);
       if (cached) {
-        setSnapshot({ loading: false, error: null, data: cached });
+        // Data sama → kembalikan state lama (React bail-out, tanpa re-render seluruh
+        // pohon presentasi).
+        setSnapshot((prev) =>
+          prev.data === cached && !prev.loading && !prev.error ? prev : { loading: false, error: null, data: cached }
+        );
         return;
       }
+      // Sudah sedang dimuat untuk kunci yang sama → jangan fetch ganda.
+      if (snapInflight.current === cacheKey) return;
       setSnapshot({ loading: true, error: null, data: null });
+      snapInflight.current = cacheKey;
     } else {
       setSnapRefreshing(true);
     }
@@ -528,6 +537,7 @@ export function PresentationProvider({ children }: { children: ReactNode }) {
       setSnapshot({ loading: false, error: null, data });
     } finally {
       if (force) setSnapRefreshing(false);
+      if (snapInflight.current === cacheKey) snapInflight.current = null;
     }
   }, []);
 
