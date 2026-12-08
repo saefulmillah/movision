@@ -5,6 +5,7 @@
    endpoint ber-auth; dipakai sebagai background slide sampul pembuka.
    ============================================================ */
 import { api, BASE_URL, getToken } from "@/lib/api";
+import defaultCoverUrl from "@/assets/presentation/toll-road.jpg";
 
 export interface CoverMeta {
   id: number;
@@ -59,10 +60,11 @@ function cacheKey(scope: string | null | undefined, slot: string): string {
    (terasa sebagai lag, terutama saat thumbnail dibuat). Slide tampil paling besar
    selebar layar → perkecil sekali di klien:
    - DISPLAY_MAX_W 2560: tetap tajam di layar 1080p/1440p (presentasi & pratinjau).
-   - THUMB_MAX_W 1280: panggung capture thumbnail memang 1280 px (lalu diperkecil
-     lagi ke 0,34×) → gambar thumbnail sama secara visual. */
+   - THUMB_MAX_W 640: thumbnail akhir hanya 435×245 px (panggung 1280 × skala 0,34);
+     latar sampul tampil ±448 px di hasil akhir → 640 px (±1,4× lebih rapat) sudah
+     sama secara visual, decode & tanam ke SVG jauh lebih ringan. */
 const DISPLAY_MAX_W = 2560;
-const THUMB_MAX_W = 1280;
+const THUMB_MAX_W = 640;
 
 /** Perkecil gambar bila lebih lebar dari maxW (decode di luar main thread via
  *  createImageBitmap). Gagal/tak perlu → blob asli. */
@@ -132,7 +134,23 @@ export function resolveCoverUrl(scope: string | null, slot = COVER_SLOT_TITLE): 
   return pr;
 }
 
-/** Versi kecil (≤1280 px) untuk panggung capture thumbnail. Di-cache. */
+// Sampul default (bila scope belum mengunggah) versi ≤THUMB_MAX_W (640 px) untuk thumbnail —
+// dibuat sekali per sesi, dipakai bersama semua scope.
+let defaultThumbUrl: Promise<string | null> | null = null;
+function resolveDefaultCoverThumbUrl(): Promise<string | null> {
+  defaultThumbUrl ??= fetch(defaultCoverUrl)
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+    .then((b) => downscaleImage(b, THUMB_MAX_W))
+    .then((b) => URL.createObjectURL(b))
+    .catch(() => {
+      defaultThumbUrl = null; // gagal → biarkan CSS memakai gambar default asli
+      return null;
+    });
+  return defaultThumbUrl;
+}
+
+/** Versi kecil (≤THUMB_MAX_W, 640 px) untuk panggung capture thumbnail — gambar unggahan scope,
+ *  atau sampul default bila belum ada unggahan. Di-cache. */
 export function resolveCoverThumbUrl(scope: string | null, slot = COVER_SLOT_TITLE): Promise<string | null> {
   const key = cacheKey(scope, slot);
   let pr = thumbUrlCache.get(key);
@@ -143,7 +161,7 @@ export function resolveCoverThumbUrl(scope: string | null, slot = COVER_SLOT_TIT
       .catch(() => null);
     thumbUrlCache.set(key, pr);
   }
-  return pr;
+  return pr.then((url) => url ?? resolveDefaultCoverThumbUrl());
 }
 
 /** Buang cache (+revoke blob) agar di-fetch ulang setelah unggah/hapus. */
