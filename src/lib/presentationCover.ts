@@ -33,9 +33,12 @@ export function getCoverMeta(scope?: string | null, slot = COVER_SLOT_TITLE): Pr
   return api.get<CoverMeta | null>(`/presentation-cover${query(scope, slot)}`);
 }
 
-export function uploadCover(file: File, scope?: string | null, slot = COVER_SLOT_TITLE): Promise<CoverMeta> {
+export async function uploadCover(file: File, scope?: string | null, slot = COVER_SLOT_TITLE): Promise<CoverMeta> {
+  // Perkecil sebelum unggah (foto kamera 5000 px → 2560 px): hemat simpanan & unduhan.
+  const small = await downscaleImage(file, DISPLAY_MAX_W);
+  const upload = small === file ? file : new File([small], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
   const fd = new FormData();
-  fd.append("file", file);
+  fd.append("file", upload);
   if (slot && slot !== COVER_SLOT_TITLE) fd.append("slot", slot);
   return api.post<CoverMeta>(`/presentation-cover${query(scope, slot)}`, fd);
 }
@@ -51,14 +54,71 @@ function cacheKey(scope: string | null | undefined, slot: string): string {
   return `${scope || "divisi"}::${slot}`;
 }
 
-async function fetchCoverBlob(id: number): Promise<string> {
+/* Gambar sampul unggahan bisa sangat besar (foto kamera 5000×3800 px = ±77 MB
+   ter-decode). Setiap decode/paint gambar sebesar itu memblokir main thread ±1 dtk
+   (terasa sebagai lag, terutama saat thumbnail dibuat). Slide tampil paling besar
+   selebar layar → perkecil sekali di klien:
+   - DISPLAY_MAX_W 2560: tetap tajam di layar 1080p/1440p (presentasi & pratinjau).
+   - THUMB_MAX_W 1280: panggung capture thumbnail memang 1280 px (lalu diperkecil
+     lagi ke 0,34×) → gambar thumbnail sama secara visual. */
+const DISPLAY_MAX_W = 2560;
+const THUMB_MAX_W = 1280;
+
+/** Perkecil gambar bila lebih lebar dari maxW (decode di luar main thread via
+ *  createImageBitmap). Gagal/tak perlu → blob asli. */
+async function downscaleImage(blob: Blob, maxW: number): Promise<Blob> {
+  try {
+    const probe = await createImageBitmap(blob);
+    const { width, height } = probe;
+    probe.close();
+    if (width <= maxW) return blob;
+    const w = maxW;
+    const h = Math.max(1, Math.round((height * maxW) / width));
+    const bmp = await createImageBitmap(blob, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" });
+    let out: Blob | null = null;
+    if (typeof OffscreenCanvas !== "undefined") {
+      const c = new OffscreenCanvas(w, h);
+      c.getContext("2d")?.drawImage(bmp, 0, 0);
+      out = await c.convertToBlob({ type: "image/jpeg", quality: 0.88 });
+    } else {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      c.getContext("2d")?.drawImage(bmp, 0, 0);
+      out = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.88));
+    }
+    bmp.close();
+    return out && out.size ? out : blob;
+  } catch {
+    return blob;
+  }
+}
+
+async function fetchCoverBlob(id: number): Promise<Blob> {
   const token = getToken();
   const res = await fetch(`${BASE_URL}/presentation-cover/${id}/file`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {}
   });
   if (!res.ok) throw new Error(`Gagal memuat gambar sampul (${res.status})`);
-  const blob = await res.blob();
-  return URL.createObjectURL(blob);
+  return res.blob();
+}
+
+// Blob mentah (sudah diperkecil ke DISPLAY_MAX_W) per scope::slot — sumber bersama
+// untuk URL tampilan & URL thumbnail.
+const blobCache = new Map<string, Promise<Blob | null>>();
+const thumbUrlCache = new Map<string, Promise<string | null>>();
+
+function resolveCoverBlob(scope: string | null, slot: string): Promise<Blob | null> {
+  const key = cacheKey(scope, slot);
+  let pr = blobCache.get(key);
+  if (!pr) {
+    pr = getCoverMeta(scope, slot)
+      .then((meta) => (meta ? fetchCoverBlob(meta.id) : null))
+      .then((b) => (b ? downscaleImage(b, DISPLAY_MAX_W) : null))
+      .catch(() => null);
+    blobCache.set(key, pr);
+  }
+  return pr;
 }
 
 /** URL blob gambar sampul scope+slot (null bila belum ada). Di-cache. */
@@ -66,10 +126,22 @@ export function resolveCoverUrl(scope: string | null, slot = COVER_SLOT_TITLE): 
   const key = cacheKey(scope, slot);
   let pr = urlCache.get(key);
   if (!pr) {
-    pr = getCoverMeta(scope, slot)
-      .then((meta) => (meta ? fetchCoverBlob(meta.id) : null))
-      .catch(() => null);
+    pr = resolveCoverBlob(scope, slot).then((b) => (b ? URL.createObjectURL(b) : null));
     urlCache.set(key, pr);
+  }
+  return pr;
+}
+
+/** Versi kecil (≤1280 px) untuk panggung capture thumbnail. Di-cache. */
+export function resolveCoverThumbUrl(scope: string | null, slot = COVER_SLOT_TITLE): Promise<string | null> {
+  const key = cacheKey(scope, slot);
+  let pr = thumbUrlCache.get(key);
+  if (!pr) {
+    pr = resolveCoverBlob(scope, slot)
+      .then((b) => (b ? downscaleImage(b, THUMB_MAX_W) : null))
+      .then((b) => (b ? URL.createObjectURL(b) : null))
+      .catch(() => null);
+    thumbUrlCache.set(key, pr);
   }
   return pr;
 }
@@ -77,9 +149,12 @@ export function resolveCoverUrl(scope: string | null, slot = COVER_SLOT_TITLE): 
 /** Buang cache (+revoke blob) agar di-fetch ulang setelah unggah/hapus. */
 export function invalidateCoverUrl(scope: string | null, slot = COVER_SLOT_TITLE): void {
   const key = cacheKey(scope, slot);
-  const pr = urlCache.get(key);
-  if (pr) {
-    void pr.then((url) => url && URL.revokeObjectURL(url)).catch(() => {});
-    urlCache.delete(key);
+  blobCache.delete(key);
+  for (const cache of [urlCache, thumbUrlCache]) {
+    const pr = cache.get(key);
+    if (pr) {
+      void pr.then((url) => url && URL.revokeObjectURL(url)).catch(() => {});
+      cache.delete(key);
+    }
   }
 }

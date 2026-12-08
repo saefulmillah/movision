@@ -4,6 +4,7 @@ import {
 } from "recharts";
 import type { CSSProperties, ReactNode } from "react";
 import { SlideFrame } from "@/components/presentation/SlideFrame";
+import { useChartAnimation } from "@/components/presentation/chartAnimation";
 import { getOdolPresentation } from "@/lib/insights";
 import type { OdolPresentation } from "@/types/insights";
 import styles from "./OdolSlide.module.css";
@@ -29,10 +30,10 @@ const compact = (n: number | null | undefined) => {
   return String(Math.round(v));
 };
 
-// Ikon pencil (catatan) + warning (peringatan) — satu-satunya ikon di slide.
-const IcPencil = (
+// Ikon info (lingkaran tanda seru, untuk banner informasi) + warning (peringatan).
+const IcInfo = (
   <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    <circle cx="12" cy="12" r="10" /><path d="M12 8v4.5M12 16h.01" />
   </svg>
 );
 const IcWarn = (
@@ -45,12 +46,14 @@ const IcBack = (
 );
 
 type NoteType = "info" | "warn" | "critical";
-function Note({ type, children }: { type: NoteType; children: ReactNode }) {
+function Note({ type, children, oneLine }: { type: NoteType; children: ReactNode; oneLine?: boolean }) {
   const warn = type !== "info";
   return (
-    <div className={`${styles.note} ${styles[`note_${type}`]}`}>
-      <span className={styles.noteIcon}>{warn ? IcWarn : IcPencil}</span>
-      <span className={styles.noteText}>{children}</span>
+    <div className={`${styles.note} ${styles[`note_${type}`]} ${oneLine ? styles.noteOneLine : ""}`}>
+      <span className={styles.noteIcon}>{warn ? IcWarn : IcInfo}</span>
+      <span className={styles.noteText} title={typeof children === "string" ? children : undefined}>
+        {children}
+      </span>
     </div>
   );
 }
@@ -67,6 +70,7 @@ interface Props {
 }
 
 export function OdolSlide({ data, scopeLabel, periodKey, fontScale = 1 }: Props) {
+  const anim = useChartAnimation();
   // Skala ukuran font label grafik mengikuti setelan slide.
   const fz = (n: number) => Math.round(n * fontScale * 100) / 100;
   // Drill sebaran: tumpukan hasil fetch sub-scope; tampilan = puncak tumpukan atau base.
@@ -165,13 +169,13 @@ export function OdolSlide({ data, scopeLabel, periodKey, fontScale = 1 }: Props)
                     <YAxis yAxisId="l" tick={{ fontSize: fz(10), fill: C.faint }} width={44} tickLine={false} axisLine={false} tickFormatter={(v) => compact(v)} />
                     <YAxis yAxisId="r" orientation="right" domain={[0, "auto"]} tick={{ fontSize: fz(10), fill: C.faint }} width={34} tickLine={false} axisLine={false} unit="%" />
                     <Tooltip contentStyle={tip} formatter={(v: number, n: string) => [n === "% ODOL" ? pct(v) : fmt(v), n]} />
-                    <Bar yAxisId="l" dataKey="normal" name="Normal" fill={C.navy} radius={[3, 3, 0, 0]} maxBarSize={26} isAnimationActive animationDuration={700}>
+                    <Bar yAxisId="l" dataKey="normal" name="Normal" fill={C.navy} radius={[3, 3, 0, 0]} maxBarSize={26} isAnimationActive={anim} animationDuration={700}>
                       <LabelList dataKey="normal" position="top" formatter={(v: number) => compact(v)} style={{ fontSize: fz(8.5), fontWeight: 700, fill: C.navy }} />
                     </Bar>
-                    <Bar yAxisId="l" dataKey="odol" name="ODOL" fill={C.red} radius={[3, 3, 0, 0]} maxBarSize={26} isAnimationActive animationDuration={700}>
+                    <Bar yAxisId="l" dataKey="odol" name="ODOL" fill={C.red} radius={[3, 3, 0, 0]} maxBarSize={26} isAnimationActive={anim} animationDuration={700}>
                       <LabelList dataKey="odol" position="top" formatter={(v: number) => compact(v)} style={{ fontSize: fz(8.5), fontWeight: 700, fill: C.red }} />
                     </Bar>
-                    <Line yAxisId="r" type="monotone" dataKey="pct" name="% ODOL" stroke={C.line} strokeWidth={2.6} dot={{ r: 3, fill: C.line, strokeWidth: 0 }} connectNulls isAnimationActive animationDuration={900}>
+                    <Line yAxisId="r" type="monotone" dataKey="pct" name="% ODOL" stroke={C.line} strokeWidth={2.6} dot={{ r: 3, fill: C.line, strokeWidth: 0 }} connectNulls isAnimationActive={anim} animationDuration={900}>
                       <LabelList dataKey="pct" position="top" offset={10} formatter={(v: number) => (v == null ? "" : pct(v, 0))} style={{ fontSize: fz(9.5), fontWeight: 800, fill: C.line }} />
                     </Line>
                   </ComposedChart>
@@ -233,12 +237,13 @@ function DonutCard({ title, pieData, center, legend, note, sliceLabels, onDrill,
   headerRight?: ReactNode;
   legendBelow?: boolean;
 }) {
+  const anim = useChartAnimation();
   const sliceLabel = sliceLabels ? (p: { pctVal?: number }) => (p.pctVal != null && p.pctVal >= 2 ? `${String(p.pctVal).replace(".", ",")}%` : "") : undefined;
   const chart = (
     <div className={styles.donutWrap}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
-          <Pie data={pieData.filter((d) => d.value > 0)} dataKey="value" nameKey="name" innerRadius={center ? "58%" : "0%"} outerRadius="94%" paddingAngle={1} label={sliceLabel} labelLine={sliceLabels ? { stroke: "#cbd5e1" } : false} isAnimationActive animationDuration={700}>
+          <Pie data={pieData.filter((d) => d.value > 0)} dataKey="value" nameKey="name" innerRadius={center ? "58%" : "0%"} outerRadius="94%" paddingAngle={1} label={sliceLabel} labelLine={sliceLabels ? { stroke: "#cbd5e1" } : false} isAnimationActive={anim} animationDuration={700}>
             {pieData.map((d) => <Cell key={d.name} fill={d.c} />)}
           </Pie>
           <Tooltip contentStyle={tip} formatter={(v: number, n: string) => [fmt(v), n]} />
@@ -295,7 +300,7 @@ function TopCard({ data }: { data: OdolPresentation }) {
   return (
     <div className={`${styles.card} ${styles.topCard}`}>
       <div className={styles.cardHead}>
-        <div className={styles.cardTitle}>{tab === "pelat" ? "TOP ASAL KENDARAAN" : "TOP PERUSAHAAN ANGKUTAN"}</div>
+        <div className={styles.cardTitle}>{tab === "pelat" ? "DAFTAR ASAL KENDARAAN PELANGGAR" : "DAFTAR PERUSAHAAN ANGKUTAN PELANGGAR"}</div>
         <div className={styles.tabs}>
           <button className={tab === "pelat" ? styles.tabOn : ""} onClick={() => setTab("pelat")}>Pelat</button>
           <button className={tab === "perusahaan" ? styles.tabOn : ""} onClick={() => setTab("perusahaan")}>Perusahaan</button>
@@ -313,7 +318,7 @@ function TopCard({ data }: { data: OdolPresentation }) {
           </table>
         ) : (
           <table className={styles.table}>
-            <thead><tr><th className={styles.rank}>#</th><th>Perusahaan</th><th className={styles.num}>ODOL</th><th className={styles.num}>Pangsa</th></tr></thead>
+            <thead><tr><th className={styles.rank}>#</th><th>Perusahaan</th><th className={styles.num}>ODOL</th><th className={styles.num}>Kontribusi (%)</th></tr></thead>
             <tbody>
               {data.top_companies.slice(0, 10).map((it) => (
                 <tr key={it.rank}><td className={styles.rank}>{it.rank}</td><td title={it.company_name}>{it.company_name}</td><td className={styles.num}>{fmt(it.total_odol)}</td><td className={styles.num}>{pct(it.company_share_percent)}</td></tr>
@@ -322,7 +327,7 @@ function TopCard({ data }: { data: OdolPresentation }) {
           </table>
         )}
       </div>
-      <Note type="info">{tab === "pelat" ? data.narratives.plates : data.narratives.companies}</Note>
+      <Note type="info" oneLine>{tab === "pelat" ? data.narratives.plates : data.narratives.companies}</Note>
     </div>
   );
 }

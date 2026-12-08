@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, ResponsiveConta
 import type { CSSProperties } from "react";
 import { EmptyState } from "@/components/ui";
 import { SlideFrame } from "@/components/presentation/SlideFrame";
+import { useChartAnimation } from "@/components/presentation/chartAnimation";
 import type { KinerjaRegionalData } from "@/lib/kinerjaRegional";
 import type { Cell, EntityData } from "@/types/labaRugi";
 import { toOperationalRuas } from "@/lib/ruasAlias";
@@ -76,6 +77,7 @@ type PlMetricKey = (typeof PL_METRICS)[number]["key"];
 const HIDDEN_RUAS = new Set(["PALTUNG", "LINGKAR PKU"]);
 
 export function RencanaPendapatanSlide({ kinerja, periodLabel, scopeLabel, fontScale = 1 }: Props) {
+  const anim = useChartAnimation();
   const [ruasPeriod, setRuasPeriod] = useState<"mo" | "sd">("mo");
   const [plPeriod, setPlPeriod] = useState<"mo" | "sd">("mo");
   // Default metrik Kinerja L/R = Pendapatan (bukan EAT) agar pembukaan slide
@@ -259,7 +261,7 @@ export function RencanaPendapatanSlide({ kinerja, periodLabel, scopeLabel, fontS
                   <XAxis dataKey="name" tick={{ fontSize: fz(10.5), fontWeight: 700, fill: C.axis }} tickLine={false} axisLine={false} interval={0} height={16} />
                   <YAxis hide domain={[0, (max: number) => max * 1.2]} />
                   <Tooltip cursor={{ fill: "rgba(148,163,184,0.1)" }} contentStyle={tipStyle} formatter={(v: number) => [numJuta(v), "RKK"]} />
-                  <Bar dataKey="value" name="RKK" fill={C.teal} radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive animationDuration={650}>
+                  <Bar dataKey="value" name="RKK" fill={C.teal} radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={anim} animationDuration={650}>
                     <LabelList dataKey="value" content={TopLabel(numJuta, C.axis, fz(10.5))} />
                   </Bar>
                 </BarChart>
@@ -328,10 +330,10 @@ export function RencanaPendapatanSlide({ kinerja, periodLabel, scopeLabel, fontS
                 />
                 <ReferenceLine y={0} stroke="#64748b" strokeWidth={1.75} />
                 <Tooltip cursor={{ fill: "rgba(148,163,184,0.1)" }} contentStyle={tipStyle} formatter={(v: number, n: string) => [idMrd.format(v), n]} />
-                <Bar dataKey="rkap" name="RKAP" fill={C.teal} radius={[3, 3, 0, 0]} maxBarSize={48} isAnimationActive animationDuration={650}>
+                <Bar dataKey="rkap" name="RKAP" fill={C.teal} radius={[3, 3, 0, 0]} maxBarSize={48} isAnimationActive={anim} animationDuration={650}>
                   <LabelList dataKey="rkap" content={TopLabel((v) => idMrd.format(v), C.teal, fz(12))} />
                 </Bar>
-                <Bar dataKey="rkk" name="RKK" fill={C.rkk} radius={[3, 3, 0, 0]} maxBarSize={48} isAnimationActive animationDuration={650}>
+                <Bar dataKey="rkk" name="RKK" fill={C.rkk} radius={[3, 3, 0, 0]} maxBarSize={48} isAnimationActive={anim} animationDuration={650}>
                   <LabelList dataKey="rkk" content={TopLabel((v) => idMrd.format(v), C.rkk, fz(12))} />
                 </Bar>
               </BarChart>

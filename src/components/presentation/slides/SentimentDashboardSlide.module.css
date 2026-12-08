@@ -111,13 +111,15 @@
 /* ---- bottom row ---- */
 .botRow { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; flex: 1 1 44%; min-height: 0; }
 
-.hero { background: #f7f3ee; border: 1px solid #ece1d2; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; flex: none; margin-bottom: 12px; }
+.hero { background: #f7f3ee; border: 1px solid #ece1d2; border-radius: 12px; padding: 10px 14px; display: flex; gap: 12px; align-items: flex-start; flex: none; margin-bottom: 10px; }
 .heroIcon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #d1495b; color: #fff; padding: 8px; }
 .heroText { font-size: 13.5px; line-height: 1.45; color: #2e3d4f; }
 .heroText b { font-weight: 800; }
 
-.insights { display: flex; flex-direction: column; gap: 2px; overflow: auto; min-height: 0; }
-.insightRow { display: flex; gap: 12px; align-items: flex-start; padding: 11px 2px; border-bottom: 1px solid #eef1f5; }
+/* Daftar insight membagi rata tinggi tersisa di card (tiap baris flex 1 1 0) → seluruh
+   insight tampil tanpa scrollbar; overflow:hidden menjamin tak ada scrollbar sisa. */
+.insights { display: flex; flex-direction: column; gap: 0; overflow: hidden; flex: 1 1 0; min-height: 0; }
+.insightRow { flex: 1 1 0; min-height: 0; display: flex; gap: 12px; align-items: center; padding: 6px 2px; border-bottom: 1px solid #eef1f5; }
 .insightRow:last-child { border-bottom: none; }
 .insightIcon { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; padding: 6px; }
 .insightBody { min-width: 0; }
@@ -136,7 +138,8 @@
 .tgOn { background: #3c63b4 !important; color: #fff !important; }
 
 /* region list */
-.regionList { display: flex; flex-direction: column; gap: 2px; overflow: auto; min-height: 0; }
+/* overflow-x hidden: micro-interaction hover (translateX) jangan memunculkan scrollbar horizontal. */
+.regionList { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overflow-x: hidden; min-height: 0; }
 .regionRow {
   display: flex; gap: 14px; align-items: center; padding: 12px 6px;
   border-bottom: 1px solid #eef1f5; border-radius: 8px; cursor: pointer;
@@ -150,21 +153,30 @@
 .regionDot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .regionName { font-size: 14px; font-weight: 800; color: #2e3d4f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .regionBadge { flex: none; font-size: 11px; font-weight: 800; color: #fff; padding: 1px 9px; border-radius: 99px; }
-.regionIssue { font-size: 12.5px; color: #586878; line-height: 1.4; }
+.regionIssue { font-size: 12.5px; color: #586878; line-height: 1.4; display: flex; align-items: center; gap: 6px; }
+.regionIssueTxt { min-width: 0; }
 .regionBar { display: flex; height: 7px; border-radius: 99px; overflow: hidden; background: #eef1f5; max-width: 360px; }
 .regionBar span { display: block; height: 100%; }
 .regionRight { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; min-width: 96px; }
-.regionTotal { font-size: 12px; color: #76859a; font-weight: 600; white-space: nowrap; }
+.regionTotal { font-size: 12px; color: #76859a; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
 .regionDrill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #3c63b4; }
 .regionDrillIc, .regionDrill svg { width: 13px; height: 13px; display: inline-flex; }
 
 /* issue list (Top Isu / leaf) */
-.issueList { display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; }
+.issueList { display: flex; flex-direction: column; gap: 0; overflow-y: auto; overflow-x: hidden; min-height: 0; }
 .noIssue { font-size: 13px; color: #76859a; padding: 8px 0; }
-.issueRow { display: flex; gap: 12px; align-items: flex-start; }
+.issueRow { display: flex; gap: 12px; align-items: flex-start; padding: 11px 6px; border-bottom: 1px solid #eef1f5; }
+.issueRow:last-child { border-bottom: none; }
 .issueBody { min-width: 0; flex: 1 1 auto; }
-.issueTitle { font-size: 13.5px; font-weight: 600; color: #2e3d4f; line-height: 1.4; }
-.issueMeta { font-size: 11.5px; color: #76859a; font-weight: 600; margin-top: 1px; }
+.issueTitle { font-size: 13.5px; font-weight: 700; color: #2e3d4f; line-height: 1.4; display: flex; align-items: flex-start; gap: 7px; }
+.issueTitleIc { flex: none; width: 15px; height: 15px; display: inline-flex; color: #3c63b4; margin-top: 1px; }
+.issueTitleIc svg { width: 100%; height: 100%; display: block; }
+.issueMeta { font-size: 11.5px; color: #76859a; font-weight: 600; margin-top: 3px; display: flex; align-items: center; flex-wrap: wrap; gap: 3px 14px; }
+.metaItem { display: inline-flex; align-items: center; gap: 4px; }
+/* ikon inline kecil pada meta baris (jangkauan, percakapan, isu) */
+.metaIc { flex: none; width: 13px; height: 13px; display: inline-flex; color: #8496b0; }
+.metaIc svg { width: 100%; height: 100%; display: block; }
+.metaIcNeg { color: #d1495b; }
 .issueReco { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #586878; margin-top: 4px; background: #eff3fb; border-radius: 7px; padding: 4px 9px; }
 .recoArrow { width: 12px; height: 12px; display: inline-flex; color: #3c63b4; }
 .recoTag { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; padding: 1px 7px; border-radius: 99px; color: #fff; }

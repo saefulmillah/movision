@@ -4,6 +4,7 @@ import {
   ResponsiveContainer, BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, Cell, Customized
 } from "recharts";
 import { SlideFrame } from "@/components/presentation/SlideFrame";
+import { useChartAnimation } from "@/components/presentation/chartAnimation";
 import { toOperationalRuas } from "@/lib/ruasAlias";
 import type { AccidentPresentation } from "@/types/insights";
 import styles from "./AccidentSlide.module.css";
@@ -64,6 +65,7 @@ function HatchSvg() {
 }
 
 export function AccidentSlide({ data, periodLabel, scopeLabel, fontScale = 1 }: Props) {
+  const anim = useChartAnimation();
   // Skala ukuran font label grafik (tick & label nilai) mengikuti setelan slide.
   const fz = (n: number) => Math.round(n * fontScale * 100) / 100;
   const hasData = !!data && !data.empty && data.total_by_year.some((t) => t.total > 0);
@@ -298,7 +300,7 @@ export function AccidentSlide({ data, periodLabel, scopeLabel, fontScale = 1 }: 
                     <YAxis tick={{ fontSize: fz(10), fill: C.faint }} width={30} tickLine={false} axisLine={false} />
                     <Tooltip contentStyle={tip} formatter={(v: number, n: string) => [nf(v), n]} />
                     {years.map((y, i) => (
-                      <Bar key={y} dataKey={String(y)} name={String(y)} fill={yrFill(i)} radius={[4, 4, 0, 0]} maxBarSize={40}>
+                      <Bar isAnimationActive={anim} key={y} dataKey={String(y)} name={String(y)} fill={yrFill(i)} radius={[4, 4, 0, 0]} maxBarSize={40}>
                         <LabelList dataKey={String(y)} position="top" formatter={labelInt} style={{ fontSize: fz(10), fontWeight: 700, fill: C.muted }} />
                       </Bar>
     ))}
@@ -319,7 +321,7 @@ export function AccidentSlide({ data, periodLabel, scopeLabel, fontScale = 1 }: 
                     <XAxis dataKey="label" tick={YearTick(false)} tickLine={false} axisLine={{ stroke: C.line }} height={34} interval={0} />
                     <YAxis tick={{ fontSize: fz(10), fill: C.faint }} width={30} tickLine={false} axisLine={false} />
                     <Tooltip contentStyle={tip} formatter={(v: number) => [nf(v), "Kejadian"]} />
-                    <Bar dataKey="v" radius={[5, 5, 0, 0]} maxBarSize={70}>
+                    <Bar isAnimationActive={anim} dataKey="v" radius={[5, 5, 0, 0]} maxBarSize={70}>
                       {totalData.map((d, i) => <Cell key={d.year} fill={yrFill(i)} />)}
                       <LabelList dataKey="v" position="top" formatter={labelInt} style={{ fontSize: fz(13), fontWeight: 700, fill: C.ink }} />
                     </Bar>
@@ -343,7 +345,7 @@ export function AccidentSlide({ data, periodLabel, scopeLabel, fontScale = 1 }: 
                       <XAxis type="number" hide />
                       <YAxis type="category" dataKey="label" tick={{ fontSize: fz(9.5), fill: C.muted }} width={92} tickLine={false} axisLine={false} />
                       <Tooltip contentStyle={tip} formatter={(v: number) => [nf(v), "Kejadian"]} />
-                      <Bar dataKey="count" radius={[0, 5, 5, 0]} maxBarSize={20}>
+                      <Bar isAnimationActive={anim} dataKey="count" radius={[0, 5, 5, 0]} maxBarSize={20}>
                         {causeData.map((d, i) => <Cell key={d.label} fill={i === 0 ? C.bad : C.c24} />)}
                         <LabelList dataKey="count" position="right" formatter={labelInt} style={{ fontSize: fz(10), fontWeight: 700, fill: C.ink }} />
                       </Bar>
@@ -366,7 +368,7 @@ export function AccidentSlide({ data, periodLabel, scopeLabel, fontScale = 1 }: 
                       <XAxis dataKey="label" tick={BlockTick} tickLine={false} axisLine={{ stroke: C.line }} interval={0} height={32} />
                       <YAxis tick={{ fontSize: fz(9), fill: C.faint }} width={24} tickLine={false} axisLine={false} />
                       <Tooltip contentStyle={tip} formatter={(v: number, _n: string, pl: { payload?: { range?: string } }) => [nf(v), pl?.payload?.range || "Kejadian"]} />
-                      <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={44}>
+                      <Bar isAnimationActive={anim} dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={44}>
                         {blockData.map((b) => <Cell key={b.key} fill={b.count >= blockPeak && blockPeak > 0 ? C.bad : C.c26} />)}
                         <LabelList dataKey="count" position="top" formatter={labelInt} style={{ fontSize: fz(10), fontWeight: 700, fill: C.ink }} />
                       </Bar>
@@ -396,7 +398,7 @@ export function AccidentSlide({ data, periodLabel, scopeLabel, fontScale = 1 }: 
                     <YAxis tick={{ fontSize: fz(9), fill: C.faint }} width={24} tickLine={false} axisLine={false} />
                     <Tooltip contentStyle={tip} formatter={(v: number, n: string) => [nf(v), n]} />
                     {(["LR", "LB", "MD"] as const).map((key, si) => (
-                      <Bar key={key} dataKey={key} name={key} radius={[3, 3, 0, 0]} maxBarSize={15}>
+                      <Bar isAnimationActive={anim} key={key} dataKey={key} name={key} radius={[3, 3, 0, 0]} maxBarSize={15}>
                         {victimData.map((d, i) => <Cell key={d.year} fill={seriesFill(si, i)} />)}
                         <LabelList dataKey={key} position="top" formatter={labelInt} style={{ fontSize: fz(8), fontWeight: 700, fill: C.muted }} />
                       </Bar>
@@ -424,10 +426,10 @@ export function AccidentSlide({ data, periodLabel, scopeLabel, fontScale = 1 }: 
                     <XAxis dataKey="label" tick={YearTick(true)} tickLine={false} axisLine={{ stroke: C.line }} height={34} interval={0} />
                     <YAxis hide domain={[0, "auto"]} />
                     <Tooltip contentStyle={tip} formatter={(v: number, n: string) => [rate4(v), n === "tk" ? "TK" : "TF"]} />
-                    <Line type="monotone" dataKey="tk" name="TK" stroke={C.tk} strokeWidth={2.6} dot={rateDot(C.tk)} activeDot={{ r: 5 }} connectNulls>
+                    <Line isAnimationActive={anim} type="monotone" dataKey="tk" name="TK" stroke={C.tk} strokeWidth={2.6} dot={rateDot(C.tk)} activeDot={{ r: 5 }} connectNulls>
                       <LabelList dataKey="tk" position="top" offset={8} formatter={(v: number) => rate2(v)} style={{ fontSize: fz(10.5), fontWeight: 700, fill: C.tk }} />
                     </Line>
-                    <Line type="monotone" dataKey="tf" name="TF" stroke={C.tf} strokeWidth={2.6} dot={rateDot(C.tf)} activeDot={{ r: 5 }} connectNulls>
+                    <Line isAnimationActive={anim} type="monotone" dataKey="tf" name="TF" stroke={C.tf} strokeWidth={2.6} dot={rateDot(C.tf)} activeDot={{ r: 5 }} connectNulls>
                       <LabelList dataKey="tf" position="bottom" offset={8} formatter={(v: number) => rate2(v)} style={{ fontSize: fz(10.5), fontWeight: 700, fill: C.tf }} />
                     </Line>
                     {curTk != null && prevTk != null ? (

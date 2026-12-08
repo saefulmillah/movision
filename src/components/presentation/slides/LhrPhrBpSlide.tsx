@@ -14,6 +14,7 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 import { EmptyState } from "@/components/ui";
 import { SlideFrame } from "@/components/presentation/SlideFrame";
+import { useChartAnimation } from "@/components/presentation/chartAnimation";
 import type { LhrPhrEvalData, RuasEval, TrafficSeries } from "@/lib/lhrPhrEval";
 import { toOperationalRuas } from "@/lib/ruasAlias";
 import styles from "./LhrPhrBpSlide.module.css";
@@ -152,6 +153,7 @@ function Lg({ c, t, dash }: { c: string; t: string; dash?: boolean }) {
 }
 
 function MonthlyCard({ series, reportIdx, monthAbbr }: { series: TrafficSeries; reportIdx: number; monthAbbr: string }) {
+  const anim = useChartAnimation();
   const t = tier(series.ach);
   // Hanya tampilkan bulan yang sudah berjalan (s.d bulan laporan) — bulan ke depan disembunyikan.
   const rows = MONTHS.slice(0, reportIdx + 1).map((mo, i) => ({ mo, real: series.monthly[i] ?? null }));
@@ -187,7 +189,7 @@ function MonthlyCard({ series, reportIdx, monthAbbr }: { series: TrafficSeries; 
             />
             <Tooltip cursor={{ fill: "rgba(148,163,184,0.1)" }} contentStyle={tipStyle} formatter={(v: number) => [fmt(v), "Realisasi"]} />
             {series.bp != null && <ReferenceLine y={series.bp} stroke={C.bpRed} strokeWidth={2} strokeDasharray="5 4" ifOverflow="extendDomain" />}
-            <Bar dataKey="real" name="Realisasi" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive animationDuration={700}>
+            <Bar dataKey="real" name="Realisasi" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive={anim} animationDuration={700}>
               {rows.map((_, i) => (
                 <Cell key={i} fill={i === reportIdx ? C.navy : C.realLight} />
               ))}
@@ -200,6 +202,7 @@ function MonthlyCard({ series, reportIdx, monthAbbr }: { series: TrafficSeries; 
 }
 
 function GolCard({ gol }: { gol: RuasEval["gol"] }) {
+  const anim = useChartAnimation();
   const rows = [0, 1, 2, 3, 4].map((i) => ({ g: `Gol ${i + 1}`, bp: gol.bp[i], real: gol.real[i], rl: gol.rl[i] }));
   return (
     <div className={styles.card}>
@@ -211,9 +214,9 @@ function GolCard({ gol }: { gol: RuasEval["gol"] }) {
             <YAxis tick={{ fontSize: 9, fill: "#b4bcc7" }} tickLine={false} axisLine={false} width={30} tickCount={4} tickFormatter={(v: number) => compact(v)} />
             <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 8.5, fill: C.amber }} tickLine={false} axisLine={false} width={26} tickCount={4} tickFormatter={(v: number) => `${v}%`} />
             <Tooltip cursor={{ fill: "rgba(148,163,184,0.1)" }} contentStyle={tipStyle} formatter={(v: number, n: string) => [n === "% RL" ? `${v}%` : fmt(v), n]} />
-            <Bar dataKey="bp" name="BP" fill={C.navy} radius={[2, 2, 0, 0]} maxBarSize={22} isAnimationActive animationDuration={700} />
-            <Bar dataKey="real" name="Realisasi" fill={C.teal} radius={[2, 2, 0, 0]} maxBarSize={22} isAnimationActive animationDuration={700} />
-            <Line yAxisId="r" type="monotone" dataKey="rl" name="% RL" stroke={C.amber} strokeWidth={2} dot={{ r: 2.5, fill: C.amber, strokeWidth: 0 }} isAnimationActive animationDuration={900} />
+            <Bar dataKey="bp" name="BP" fill={C.navy} radius={[2, 2, 0, 0]} maxBarSize={22} isAnimationActive={anim} animationDuration={700} />
+            <Bar dataKey="real" name="Realisasi" fill={C.teal} radius={[2, 2, 0, 0]} maxBarSize={22} isAnimationActive={anim} animationDuration={700} />
+            <Line yAxisId="r" type="monotone" dataKey="rl" name="% RL" stroke={C.amber} strokeWidth={2} dot={{ r: 2.5, fill: C.amber, strokeWidth: 0 }} isAnimationActive={anim} animationDuration={900} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

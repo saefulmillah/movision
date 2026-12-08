@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Bar, BarChart, Customized, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { EmptyState } from "@/components/ui";
 import { SlideFrame } from "@/components/presentation/SlideFrame";
+import { useChartAnimation } from "@/components/presentation/chartAnimation";
 import { PendapatanKpiCards } from "@/pages/rapat-direktorat/pendapatan/PendapatanKpiCards";
 import type { PeriodData, RuasBar } from "@/types/pendapatan";
 import { toOperationalRuas } from "@/lib/ruasAlias";
@@ -122,7 +123,9 @@ function ChartPanel({ title, data, ariaLabel, fs = 1 }: { title: string; data: R
 
 /* ----------------------- Grafik (Recharts) ----------------------- */
 
-const C = { rkap: "#7e97c4", rkapLine: "#5f79ad", real: "#e0a32e", axis: "#334155", region: "#64748b", sep: "#dbe2ec" };
+// Palet "boardroom" premium: RKAP navy-slate (acuan/target), Realisasi champagne gold
+// (sorotan). Kontras tinggi, kesan mahal, selaras tema terang slide.
+const C = { rkap: "#3D5A80", rkapLine: "#2B4460", real: "#C79A4A", realLine: "#8A6A22", axis: "#334155", region: "#64748b", sep: "#dbe2ec" };
 const tipStyle: CSSProperties = { background: "#fff", border: "1px solid #e4e9ef", borderRadius: 8, fontSize: 11, color: "#1f2d3f", padding: "4px 8px" };
 const idFmt = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 
@@ -140,6 +143,7 @@ function regionLabel(reg: string | null): string {
 }
 
 function AchievementBars({ data, ariaLabel, fs = 1 }: { data: RuasBar[]; ariaLabel: string; fs?: number }) {
+  const anim = useChartAnimation();
   if (!data.length) {
     return <EmptyState icon="inbox" title="Belum ada realisasi" description="Tidak ada ruas berrealisasi pada periode ini." />;
   }
@@ -157,11 +161,11 @@ function AchievementBars({ data, ariaLabel, fs = 1 }: { data: RuasBar[]; ariaLab
           }}
           formatter={(v: number, n: string) => [idFmt.format(v), n]}
         />
-        <Bar dataKey="rkap" name="RKAP" fill={C.rkap} stroke={C.rkapLine} strokeWidth={1} radius={[3, 3, 0, 0]} maxBarSize={24} isAnimationActive animationDuration={650}>
+        <Bar dataKey="rkap" name="RKAP" fill={C.rkap} stroke={C.rkapLine} strokeWidth={1} radius={[3, 3, 0, 0]} maxBarSize={24} isAnimationActive={anim} animationDuration={650}>
           <LabelList dataKey="rkap" content={topLabel(C.rkapLine, fs)} />
         </Bar>
-        <Bar dataKey="real" name="Realisasi" fill={C.real} radius={[3, 3, 0, 0]} maxBarSize={24} isAnimationActive animationDuration={650}>
-          <LabelList dataKey="real" content={topLabel("#a06d10", fs)} />
+        <Bar dataKey="real" name="Realisasi" fill={C.real} radius={[3, 3, 0, 0]} maxBarSize={24} isAnimationActive={anim} animationDuration={650}>
+          <LabelList dataKey="real" content={topLabel(C.realLine, fs)} />
         </Bar>
         <Customized component={AchOverlay} rows={data} fs={fs} />
       </BarChart>
