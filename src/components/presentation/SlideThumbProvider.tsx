@@ -275,15 +275,47 @@ const THUMB_DEBUG = (() => {
     return false;
   }
 })();
-// Mode debug: laporkan setiap long task (>50ms) di main thread — bukti langsung apa
-// yang masih memblokir UI selama thumbnail dibuat.
+// Status capture untuk atribusi log debug (frame lambat terjadi saat capture atau tidak).
+let debugCapturing: string | null = null;
+// Mode debug: laporkan frame lambat (>200ms) beserta PENYEBABNYA via Long Animation
+// Frames API (Chrome 123+): script/fungsi pemicu, porsi style+layout, dan apakah
+// pengguna sedang berinteraksi. Fallback: longtask biasa.
 if (THUMB_DEBUG && typeof PerformanceObserver !== "undefined") {
+  type LoafScript = { invoker?: string; invokerType?: string; sourceURL?: string; sourceFunctionName?: string; duration: number };
+  type Loaf = PerformanceEntry & {
+    blockingDuration: number;
+    renderStart: number;
+    styleAndLayoutStart: number;
+    scripts: LoafScript[];
+  };
+  const supportsLoaf = PerformanceObserver.supportedEntryTypes?.includes("long-animation-frame");
   try {
-    new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) console.info(`[thumb] long task ${Math.round(e.duration)} ms`);
-    }).observe({ type: "longtask" });
+    if (supportsLoaf) {
+      new PerformanceObserver((list) => {
+        for (const raw of list.getEntries()) {
+          const e = raw as Loaf;
+          if (e.duration < 200) continue;
+          const end = e.startTime + e.duration;
+          const styleLayout = e.styleAndLayoutStart ? Math.round(end - e.styleAndLayoutStart) : 0;
+          const render = e.renderStart ? Math.round(end - e.renderStart) : 0;
+          const scripts = e.scripts
+            .slice()
+            .sort((a, b) => b.duration - a.duration)
+            .slice(0, 3)
+            .map((s) => `${Math.round(s.duration)}ms ${s.invokerType ?? ""}:${s.invoker ?? ""} ${s.sourceFunctionName || "?"}@${(s.sourceURL || "").split("/").pop()}`);
+          const userActive = performance.now() - lastInputAt < QUIET_MS;
+          console.info(
+            `[thumb] frame ${Math.round(e.duration)}ms (render ${render}, style+layout ${styleLayout}) | capture=${debugCapturing ?? "-"} | user=${userActive ? "aktif" : "diam"} | ${scripts.join(" ; ") || "tanpa script"}`
+          );
+        }
+      }).observe({ type: "long-animation-frame", buffered: false });
+    } else {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) console.info(`[thumb] long task ${Math.round(e.duration)} ms | capture=${debugCapturing ?? "-"}`);
+      }).observe({ type: "longtask" });
+    }
   } catch {
-    /* browser tak mendukung longtask → abaikan */
+    /* browser tak mendukung → abaikan */
   }
 }
 
@@ -377,6 +409,7 @@ export function SlideThumbProvider({ children }: { children: ReactNode }) {
     const next = queueRef.current.shift();
     if (!next) return;
     inflightRef.current = next.key;
+    debugCapturing = next.id;
     if (THUMB_DEBUG) console.info(`[thumb] mulai ${next.id}`);
     // Mount slide (pohon React besar) sebagai TRANSISI → render bisa diinterupsi input.
     startTransition(() => setCurrent(next));
@@ -516,6 +549,7 @@ export function SlideThumbProvider({ children }: { children: ReactNode }) {
         /* abaikan — kartu tetap memakai skematik ringan */
       } finally {
         if (alive) {
+          debugCapturing = null;
           done.add(key); // tuntas (sukses/gagal) → jangan berputar mengulang
           inflightRef.current = null;
           setCurrent(null);
