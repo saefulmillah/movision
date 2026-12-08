@@ -24,6 +24,15 @@ interface PendapatanOverviewSlideProps {
   fontScale?: number;
 }
 
+// Ruas yang disembunyikan dari grafik per-ruas (belum operasional penuh / distorsi
+// perbandingan): PALTUNG & LINGKAR PKU. Hanya tampilan batang grafik yang disaring —
+// KPI & Total (dihitung backend) tetap utuh. Dicocokkan tahan spasi/alias operasional.
+const HIDDEN_RUAS = new Set(["PALTUNG", "LINGKARPKU"]);
+function isHiddenRuas(code: string): boolean {
+  const norm = (s: string) => s.toUpperCase().replace(/[\s_-]+/g, "");
+  return HIDDEN_RUAS.has(norm(code)) || HIDDEN_RUAS.has(norm(toOperationalRuas(code)));
+}
+
 export function PendapatanOverviewSlide({ data, periodLabel, scopeLabel, fontScale = 1 }: PendapatanOverviewSlideProps) {
   if (!data) {
     return (
@@ -72,8 +81,8 @@ export function PendapatanOverviewSlide({ data, periodLabel, scopeLabel, fontSca
       </div>
 
       <div className={styles.charts}>
-        <ChartPanel title={`Pencapaian LHR s.d ${periodForTitle}`} data={data.lhr} ariaLabel="Grafik pencapaian LHR per ruas" fs={fontScale} />
-        <ChartPanel title={`Pencapaian Pendapatan Tol s.d ${periodForTitle}`} data={data.pendapatan_ruas} ariaLabel="Grafik pencapaian pendapatan per ruas" fs={fontScale} />
+        <ChartPanel title={`Pencapaian LHR s.d ${periodForTitle}`} data={data.lhr.filter((b) => !isHiddenRuas(b.ruas))} ariaLabel="Grafik pencapaian LHR per ruas" fs={fontScale} />
+        <ChartPanel title={`Pencapaian Pendapatan Tol s.d ${periodForTitle}`} data={data.pendapatan_ruas.filter((b) => !isHiddenRuas(b.ruas))} ariaLabel="Grafik pencapaian pendapatan per ruas" fs={fontScale} />
       </div>
     </SlideFrame>
   );

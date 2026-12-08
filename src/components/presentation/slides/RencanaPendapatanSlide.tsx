@@ -70,6 +70,11 @@ const PL_METRICS = [
 ] as const;
 type PlMetricKey = (typeof PL_METRICS)[number]["key"];
 
+// Ruas yang dikecualikan dari grafik per-ruas (belum operasional penuh / distorsi
+// perbandingan, mis. PALTUNG & LINGKAR PKU). Hanya tampilan grafik yang disembunyikan —
+// total/konsol tetap memuat mereka, sehingga angka ringkasan tidak berubah.
+const HIDDEN_RUAS = new Set(["PALTUNG", "LINGKAR PKU"]);
+
 export function RencanaPendapatanSlide({ kinerja, periodLabel, scopeLabel, fontScale = 1 }: Props) {
   const [ruasPeriod, setRuasPeriod] = useState<"mo" | "sd">("mo");
   const [plPeriod, setPlPeriod] = useState<"mo" | "sd">("mo");
@@ -87,8 +92,8 @@ export function RencanaPendapatanSlide({ kinerja, periodLabel, scopeLabel, fontS
   const ruasList = useMemo(() => {
     if (!kinerja) return [];
     const present = new Set([...Object.keys(entRkk), ...Object.keys(entRkkSd)]);
-    const ordered = (kinerja.ruas || []).map((r) => r.id).filter((id) => present.has(id));
-    const extra = [...present].filter((id) => !ordered.includes(id));
+    const ordered = (kinerja.ruas || []).map((r) => r.id).filter((id) => present.has(id) && !HIDDEN_RUAS.has(id));
+    const extra = [...present].filter((id) => !ordered.includes(id) && !HIDDEN_RUAS.has(id));
     return [...ordered, ...extra];
   }, [kinerja, entRkk, entRkkSd]);
 

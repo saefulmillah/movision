@@ -152,7 +152,10 @@ export function LabaRugiRegionalPage() {
     }));
   }, [scopeInfo]);
 
-  const isUploadScope = scope?.level === "regional"; // hanya regional yang mengunggah
+  // Regional mengunggah file regional (membawa cabangnya); Divisi mengunggah file
+  // Kinerja final (dataset scope divisi — dipakai slide LR divisi untuk kolom RKK).
+  // Backend tetap membatasi upload divisi ke user canViewAllBranches.
+  const isUploadScope = scope?.level === "regional" || scope?.level === "divisi";
   const periodUploaded = useMemo(
     () => (period ? uploadedPeriods.find((p) => p.period_key === period) ?? null : null),
     [uploadedPeriods, period]

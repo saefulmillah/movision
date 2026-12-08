@@ -12,10 +12,12 @@ export async function getPeriods(): Promise<Period[]> {
   return data?.periods ?? [];
 }
 
-/** Data satu periode untuk 3 tampilan. `scope` opsional (presentasi multi-scope);
- *  "divisi"/kosong → data penuh (dipakai halaman admin). */
+/** Data satu periode untuk 3 tampilan. `scope` opsional (presentasi multi-scope).
+ *  Tanpa scope → data penuh modul LR divisi (dipakai halaman admin). Dengan scope
+ *  "divisi" → backend menempelkan kolom RKK dari dataset Kinerja scope divisi
+ *  (presentasi divisi); regional/cabang → dataset per-scope. */
 export function getPeriod(periodKey: string, scope?: string | null): Promise<PeriodData> {
-  const q = scope && scope !== "divisi" ? `?scope=${encodeURIComponent(scope)}` : "";
+  const q = scope ? `?scope=${encodeURIComponent(scope)}` : "";
   return api.get<PeriodData>(`/laba-rugi/${encodeURIComponent(periodKey)}${q}`);
 }
 

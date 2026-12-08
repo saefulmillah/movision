@@ -53,21 +53,17 @@ interface Group {
   open: boolean;
 }
 
-/** Seragamkan kapitalisasi label bulan jadi Title Case: "DESEMBER"→"Desember", "November"→"November". */
-function titleCaseMonth(s: string): string {
-  return s.replace(/\p{L}+/gu, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
-}
-
 export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 1 }: LrTableSlideProps) {
   const isGrouped = view !== "konsol";
   const [expanded, setExpanded] = useState<Record<string, boolean>>({}); // breakdown vertikal per akun
   const [rkkOpen, setRkkOpen] = useState<Record<string, boolean>>({}); // kolom rencana (RKK) per ruas
   const toggleRkk = (code: string) => setRkkOpen((s) => ({ ...s, [code]: !s[code] }));
 
-  const monthLabelShort = titleCaseMonth((data?.period_month_label || "").replace(/\s*20\d\d$/, ""));
-  const sdLabelShort = monthLabelShort ? `s.d ${monthLabelShort}` : "s.d";
-  const rkkLabelShort = titleCaseMonth((data?.rkk_label || "").replace(/\s*20\d\d$/, ""));
-  const rkkSdLabelShort = rkkLabelShort ? `s.d ${rkkLabelShort}` : "";
+  // Label bulan huruf besar semua + prefiks "S.D" (seragam dgn view Konsolidasi).
+  const monthLabelShort = (data?.period_month_label || "").replace(/\s*20\d\d$/, "").toUpperCase();
+  const sdLabelShort = monthLabelShort ? `S.D ${monthLabelShort}` : "S.D";
+  const rkkLabelShort = (data?.rkk_label || "").replace(/\s*20\d\d$/, "").toUpperCase();
+  const rkkSdLabelShort = rkkLabelShort ? `S.D ${rkkLabelShort}` : "";
 
   const { cols, groups } = useMemo(() => {
     if (!data) return { cols: [] as Col[], groups: [] as Group[] };
