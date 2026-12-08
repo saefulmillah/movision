@@ -296,8 +296,10 @@
   }
 }
 
-/* Baris item breakdown: selalu ter-render, collapse/slide via tinggi (grid-rows)
-   + padding sel. Tertutup → tinggi 0; dibuka → slide-down. */
+/* Baris item breakdown: selalu ter-render, collapse via tinggi (grid-rows 0fr).
+   PERF: buka/tutup TIDAK meng-animasikan layout (grid-template-rows/padding/border)
+   karena itu memaksa reflow tiap frame di SETIAP sel (banyak kolom × item) → lag.
+   Perubahan tinggi kini seketika; hanya opacity isi yang di-fade (komposit, murah). */
 .rItem td {
   background: var(--lr-item-bg);
   color: var(--text-dim);
@@ -306,7 +308,6 @@
   padding-top: 0;
   padding-bottom: 0;
   border-bottom: 0 solid var(--line);
-  transition: padding-top 0.28s ease, padding-bottom 0.28s ease, border-bottom-width 0.28s ease;
 }
 .rItem.open td {
   padding-top: 5px;
@@ -316,7 +317,6 @@
 .cellInner {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.28s ease;
 }
 .rItem.open .cellInner {
   grid-template-rows: 1fr;
@@ -325,6 +325,11 @@
   display: block;
   min-height: 0;
   overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.rItem.open .cellInner > span {
+  opacity: 1;
 }
 .itemLabel {
   position: sticky;
@@ -364,8 +369,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rItem td,
-  .cellInner,
+  .cellInner > span,
   .chev {
     transition: none;
   }
