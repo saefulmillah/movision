@@ -101,10 +101,12 @@
 }
 .legend {
   display: flex;
+  align-items: center;
   gap: 14px;
   font-size: 11px;
   color: var(--text-muted);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .legItem {
   display: inline-flex;
@@ -112,27 +114,33 @@
   gap: 6px;
 }
 .sw {
-  width: 14px;
-  height: 11px;
-  border-radius: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px 3px 0 0;
   display: inline-block;
 }
 .swRkap {
-  background: #3d5a80;
-  border: 1px solid #2b4460;
+  background: linear-gradient(to bottom, var(--st-blue), color-mix(in srgb, var(--st-blue) 68%, #000));
 }
 .swReal {
-  background: #c79a4a;
+  background: linear-gradient(to bottom, #fbbf24, #d97706);
 }
-.dots {
+.legSep {
+  width: 1px;
+  height: 12px;
+  background: var(--line);
+}
+.legTones {
   display: inline-flex;
   gap: 3px;
 }
-.d {
-  width: 10px;
+/* Mini chip senada badge %ACH KPI cards (tint 14% + garis warna status). */
+.legTone {
+  width: 12px;
   height: 10px;
   border-radius: 3px;
-  display: inline-block;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  box-shadow: inset 0 0 0 1px var(--tone);
 }
 
 .stateBox {
