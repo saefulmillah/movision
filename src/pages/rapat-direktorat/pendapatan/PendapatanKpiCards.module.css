@@ -1,6 +1,7 @@
-/* Enam kartu KPI compact Pendapatan — dipakai bersama halaman & slide. */
+/* KPI Pendapatan — dua "unified ledger card" berdampingan: Bulan Berjalan &
+   Kumulatif (YTD). Tiap kartu = 3 metrik dalam kolom ber-pembatas tipis.
+   Dipakai bersama halaman & slide → hanya token tema (aman terang/gelap). */
 
-/* Dua grup berheader: "Periode Ini" & "Kumulatif s.d" (masing-masing 3 kartu). */
 .kpiGroups {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -11,105 +12,196 @@
     grid-template-columns: 1fr;
   }
 }
-.kpiGroupHead {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding-bottom: 5px;
-  margin-bottom: 8px;
-  border-bottom: 2px solid var(--st-blue);
-}
-.kpiGroupTitle {
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--st-blue);
-}
-.kpiGroupSub {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
 
-.kpiRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-@media (max-width: 640px) {
-  .kpiRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  padding: 9px 11px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  box-shadow: var(--card-shadow);
-}
-.cardTotal {
-  border-color: color-mix(in srgb, var(--st-blue) 42%, var(--line));
-  background: color-mix(in srgb, var(--st-blue) 12%, var(--surface-1));
-}
-.cardTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
-}
-.cardLabelBox {
+/* ---------- Kartu ledger ---------- */
+.ledger {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
 }
-.cardLabel {
-  font-size: 11px;
-  font-weight: 700;
+
+.ledgerHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  background: linear-gradient(90deg, var(--surface-3), transparent);
+  border-bottom: 1px solid var(--line);
+}
+/* Kumulatif (YTD) dibedakan dengan tint biru tipis di header. */
+.ledgerYtd .ledgerHead {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--st-blue) 12%, transparent), transparent);
+}
+.ledgerIcon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  color: var(--text-dim);
+}
+.ledgerYtd .ledgerIcon {
+  color: var(--st-blue);
+}
+.ledgerIcon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ledgerTitle {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text);
-  line-height: 1.2;
+  white-space: nowrap;
+}
+.ledgerYtd .ledgerTitle {
+  color: var(--st-blue);
+}
+.ledgerSub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ledgerSub::before {
+  content: "•";
+  margin-right: 6px;
+  color: var(--text-faint);
+}
+.ledgerUnit {
+  margin-left: auto;
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* ---------- 3 metrik dalam satu kartu ---------- */
+.ledgerRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1 1 auto;
+}
+.item + .item {
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 640px) {
+  .ledgerRow {
+    grid-template-columns: 1fr;
+  }
+  .item + .item {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.item {
+  /* Warna status capaian per item (badge, selisih, progress bar). */
+  --tone: var(--sem-amber);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 14px 11px;
+}
+.tone_good {
+  --tone: var(--sem-green);
+}
+.tone_warn {
+  --tone: var(--sem-amber);
+}
+.tone_bad {
+  --tone: var(--sem-red);
+}
+
+/* Total Pendapatan: penekanan halus — tint gradasi biru sangat tipis. */
+.itemTotal {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--st-blue) 9%, transparent), transparent 85%);
+}
+
+.itemTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.itemLabel {
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cardPeriod {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+.itemTotal .itemLabel {
+  font-weight: 800;
+  color: var(--text);
 }
 .achBadge {
   flex: none;
+  font-size: 10.5px;
   font-weight: 800;
-  font-size: 11px;
   padding: 2px 7px;
-  border-radius: 999px;
-}
-.cardValue {
-  font-weight: 800;
-  font-size: 17px;
+  border-radius: 6px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
   font-variant-numeric: tabular-nums;
+}
+.itemValue {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--text);
-  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.cardRkap {
-  font-size: 9px;
-  color: var(--text-faint);
-  font-weight: 500;
-  margin-top: 1px;
+.itemMeta {
+  margin-top: 3px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 8px;
+  row-gap: 1px;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
+.rkap {
+  white-space: nowrap;
+  font-weight: 600;
+}
+/* Nilai RKAP (target) dibuat terasa: aksen biru + tebal. */
+.rkapVal {
+  color: var(--st-blue);
+  font-weight: 800;
+}
+.delta {
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--tone);
+}
+
+/* Mini progress bar: gradasi kiri→kanan (makin ke kanan makin muda) sesuai status. */
 .track {
   position: relative;
-  height: 5px;
+  flex: none;
+  height: 4px;
+  margin-top: auto;
   border-radius: 99px;
   background: var(--track);
-  margin-top: 7px;
   overflow: hidden;
 }
 .fill {
@@ -118,54 +210,59 @@
   top: 0;
   bottom: 0;
   border-radius: 99px;
+  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, #fff 45%, var(--tone)));
 }
+/* Penanda posisi RKAP (target 100%). */
 .mark {
   position: absolute;
-  top: -1px;
-  bottom: -1px;
-  left: calc(100% - 1.5px);
-  width: 1.5px;
-  background: var(--text-faint);
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 2px;
+  background: var(--st-blue);
 }
 
-/* ---------- Varian presentasi: ukuran diskalakan ke layar (profesional) ---------- */
+/* ---------- Varian presentasi: ukuran diskalakan ke layar ---------- */
 .pres {
   gap: clamp(14px, 2vh, 28px);
 }
-.pres .kpiGroupHead {
-  padding-bottom: clamp(5px, 0.8vh, 9px);
-  margin-bottom: clamp(8px, 1.2vh, 14px);
+.pres .ledger {
+  border-radius: 12px;
 }
-.pres .kpiGroupTitle {
-  font-size: clamp(12px, 1.5vh, 18px);
+.pres .ledgerHead {
+  gap: clamp(6px, 0.6vw, 10px);
+  padding: clamp(6px, 0.9vh, 11px) clamp(12px, 1vw, 18px);
 }
-.pres .kpiRow {
-  gap: clamp(10px, 1vw, 18px);
+.pres .ledgerIcon {
+  width: clamp(14px, 1.7vh, 20px);
+  height: clamp(14px, 1.7vh, 20px);
 }
-.pres .card {
-  padding: clamp(12px, 1.7vh, 22px) clamp(14px, 1.1vw, 22px);
-  border-radius: 10px;
+.pres .ledgerTitle,
+.pres .ledgerSub {
+  font-size: clamp(11px, 1.4vh, 17px);
 }
-.pres .cardLabel {
-  font-size: clamp(12px, 1.5vh, 18px);
+.pres .ledgerUnit {
+  font-size: clamp(10px, 1.15vh, 14px);
 }
-.pres .cardPeriod {
-  font-size: clamp(9px, 1.1vh, 13px);
+.pres .item {
+  padding: clamp(10px, 1.5vh, 20px) clamp(12px, 1vw, 20px);
+}
+.pres .itemLabel {
+  font-size: clamp(11.5px, 1.45vh, 17px);
 }
 .pres .achBadge {
-  font-size: clamp(11px, 1.4vh, 17px);
-  padding: 3px clamp(8px, 0.8vw, 13px);
+  font-size: clamp(10.5px, 1.3vh, 16px);
+  padding: 2px clamp(6px, 0.6vw, 10px);
 }
-.pres .cardValue {
-  font-size: clamp(18px, 2.7vh, 36px);
-  margin-top: clamp(6px, 1vh, 14px);
-  white-space: nowrap;
+.pres .itemValue {
+  font-size: clamp(18px, 2.6vh, 34px);
+  margin-top: clamp(5px, 0.9vh, 12px);
 }
-.pres .cardRkap {
+.pres .itemMeta {
   font-size: clamp(10px, 1.2vh, 14px);
-  margin-top: clamp(1px, 0.3vh, 4px);
+  margin-top: clamp(2px, 0.4vh, 5px);
+  margin-bottom: clamp(7px, 1vh, 13px);
 }
 .pres .track {
-  height: clamp(5px, 0.8vh, 9px);
-  margin-top: clamp(7px, 1vh, 14px);
+  height: clamp(4px, 0.6vh, 7px);
 }

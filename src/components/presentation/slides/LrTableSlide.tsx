@@ -1,5 +1,5 @@
-import { Fragment, useMemo, useState } from "react";
-import type { CSSProperties } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
+import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react";
 import { EmptyState } from "@/components/ui";
 import { SlideFrame } from "@/components/presentation/SlideFrame";
 import type { BreakdownItem, EntityData, PeriodData } from "@/types/labaRugi";
@@ -130,6 +130,44 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
     return { cols: outCols, groups: outGroups };
   }, [data, view, isGrouped, rkkOpen, monthLabelShort, sdLabelShort, rkkLabelShort, rkkSdLabelShort]);
 
+  // Rentang indeks kolom-fisik (tiap Col = 2 kolom: RKAP & REAL) per grup entitas &
+  // per periode, untuk menyorot header colspan saat kolom di-hover.
+  const groupMeta = useMemo(() => {
+    let off = 0;
+    return groups.map((g) => {
+      const n = g.periods.length;
+      const c0 = off * 2;
+      const periods = g.periods.map((_p, i) => ({ c0: (off + i) * 2, c1: (off + i) * 2 + 1 }));
+      const meta = { code: g.code, c0, c1: c0 + n * 2 - 1, periods };
+      off += n;
+      return meta;
+    });
+  }, [groups]);
+
+  // Crosshair kolom: disorot lewat DOM langsung (bukan state React) agar hover di tabel
+  // besar tidak memicu re-render seluruh sel. Setiap sel/header ber-atribut indeks kolom;
+  // kelas .colHl ditempel pada sel data (data-col) + header colspan yang mencakupinya (data-c0..c1).
+  const tableRef = useRef<HTMLTableElement>(null);
+  const hoverCol = useRef<number | null>(null);
+  const applyColHl = (col: number | null) => {
+    const table = tableRef.current;
+    if (!table || col === hoverCol.current) return;
+    hoverCol.current = col;
+    table.querySelectorAll(`.${styles.colHl}`).forEach((el) => el.classList.remove(styles.colHl));
+    if (col == null) return;
+    table.querySelectorAll(`[data-col="${col}"]`).forEach((el) => el.classList.add(styles.colHl));
+    table.querySelectorAll<HTMLElement>("[data-c0]").forEach((el) => {
+      const c0 = Number(el.dataset.c0);
+      const c1 = Number(el.dataset.c1);
+      if (col >= c0 && col <= c1) el.classList.add(styles.colHl);
+    });
+  };
+  const onTableOver = (e: ReactMouseEvent) => {
+    const cell = (e.target as HTMLElement).closest<HTMLElement>("[data-col]");
+    applyColHl(cell ? Number(cell.dataset.col) : null);
+  };
+  const onTableLeave = () => applyColHl(null);
+
   const itemsOf = (col: Col, id: string): BreakdownItem[] => {
     const bd = data?.breakdown;
     const map =
@@ -185,18 +223,25 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
         </div>
       ) : (
         <div className={styles.tableWrap} style={{ "--pfx-fs": fontScale } as CSSProperties}>
-          <table className={`${styles.table} ${isGrouped ? styles.grouped : ""}`}>
+          <table
+            ref={tableRef}
+            className={`${styles.table} ${isGrouped ? styles.grouped : ""}`}
+            onMouseOver={onTableOver}
+            onMouseLeave={onTableLeave}
+          >
             <thead>
               <tr>
                 <th className={styles.corner} rowSpan={headerRows}>
                   Uraian
                 </th>
                 {isGrouped
-                  ? groups.map((g) => (
+                  ? groups.map((g, gi) => (
                       <th
                         key={g.code}
                         className={`${styles.hEntity} ${g.expandable ? styles.hEntityClickable : ""}`}
                         colSpan={g.span}
+                        data-c0={groupMeta[gi]?.c0}
+                        data-c1={groupMeta[gi]?.c1}
                         style={{ background: `var(--lr-${g.tint})` }}
                         onClick={g.expandable ? () => toggleRkk(g.code) : undefined}
                         role={g.expandable ? "button" : undefined}
@@ -228,8 +273,15 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
                         </span>
                       </th>
                     ))
-                  : cols.map((c) => (
-                      <th key={c.key} className={styles.hEntity} colSpan={2} style={{ background: `var(--lr-${c.tint})` }}>
+                  : cols.map((c, ci) => (
+                      <th
+                        key={c.key}
+                        className={styles.hEntity}
+                        colSpan={2}
+                        data-c0={ci * 2}
+                        data-c1={ci * 2 + 1}
+                        style={{ background: `var(--lr-${c.tint})` }}
+                      >
                         {c.label}
                       </th>
                     ))}
@@ -237,13 +289,15 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
 
               {isGrouped && (
                 <tr>
-                  {groups.map((g) => (
+                  {groups.map((g, gi) => (
                     <Fragment key={g.code}>
                       {g.periods.map((p, i) => (
                         <th
                           key={`${g.code}-${p.period}`}
                           className={`${styles.hPeriod} ${i === 0 ? styles.grp : styles.grpSub}`}
                           colSpan={2}
+                          data-c0={groupMeta[gi]?.periods[i]?.c0}
+                          data-c1={groupMeta[gi]?.periods[i]?.c1}
                         >
                           {p.label}
                         </th>
@@ -254,10 +308,14 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
               )}
 
               <tr>
-                {cols.map((c) => (
+                {cols.map((c, ci) => (
                   <Fragment key={c.key}>
-                    <th className={`${styles.hSub} ${grpCls(c)} ${c.isMonth ? styles.monthCell : ""}`}>RKAP</th>
-                    <th className={`${styles.hSub} ${c.isMonth ? styles.monthCell : ""}`}>{c.realLabel}</th>
+                    <th data-col={ci * 2} className={`${styles.hSub} ${grpCls(c)} ${c.isMonth ? styles.monthCell : ""}`}>
+                      RKAP
+                    </th>
+                    <th data-col={ci * 2 + 1} className={`${styles.hSub} ${c.isMonth ? styles.monthCell : ""}`}>
+                      {c.realLabel}
+                    </th>
                   </Fragment>
                 ))}
               </tr>
@@ -298,15 +356,19 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
                           row.label
                         )}
                       </td>
-                      {cols.map((c) => {
+                      {cols.map((c, ci) => {
                         const v = cellVal(c.data, row.id);
                         const a = isPct ? fmtPct(v[0]) : fmtNum(v[0]);
                         const b = isPct ? fmtPct(v[1]) : fmtNum(v[1]);
                         const mc = c.isMonth ? styles.monthCell : "";
                         return (
                           <Fragment key={`${row.id}-${c.key}`}>
-                            <td className={`${styles.num} ${grpCls(c)} ${mc} ${a.neg ? styles.neg : ""}`}>{a.t}</td>
-                            <td className={`${styles.num} ${mc} ${b.neg ? styles.neg : ""}`}>{b.t}</td>
+                            <td data-col={ci * 2} className={`${styles.num} ${grpCls(c)} ${mc} ${a.neg ? styles.neg : ""}`}>
+                              {a.t}
+                            </td>
+                            <td data-col={ci * 2 + 1} className={`${styles.num} ${mc} ${b.neg ? styles.neg : ""}`}>
+                              {b.t}
+                            </td>
                           </Fragment>
                         );
                       })}
@@ -322,19 +384,19 @@ export function LrTableSlide({ view, data, periodLabel, scopeLabel, fontScale = 
                             <span>{it.label}</span>
                           </span>
                         </td>
-                        {cols.map((c) => {
+                        {cols.map((c, ci) => {
                           const cell = itemsOf(c, row.id)[idx];
                           const a = fmtNum(cell?.rkap ?? null);
                           const b = fmtNum(cell?.real ?? null);
                           const mc = c.isMonth ? styles.monthCell : "";
                           return (
                             <Fragment key={`${row.id}-item-${it.seq}-${c.key}`}>
-                              <td className={`${styles.num} ${grpCls(c)} ${mc} ${a.neg ? styles.neg : ""}`}>
+                              <td data-col={ci * 2} className={`${styles.num} ${grpCls(c)} ${mc} ${a.neg ? styles.neg : ""}`}>
                                 <span className={styles.cellInner}>
                                   <span>{a.t}</span>
                                 </span>
                               </td>
-                              <td className={`${styles.num} ${mc} ${b.neg ? styles.neg : ""}`}>
+                              <td data-col={ci * 2 + 1} className={`${styles.num} ${mc} ${b.neg ? styles.neg : ""}`}>
                                 <span className={styles.cellInner}>
                                   <span>{b.t}</span>
                                 </span>

@@ -78,6 +78,10 @@
 .noteIcon { flex: none; width: 15px; height: 15px; margin-top: 1px; }
 .noteIcon svg { display: block; }
 .noteText { font-size: 12px; line-height: 1.3; font-weight: 500; }
+/* Banner 1 baris (daftar pelanggar): potong dgn ellipsis, teks penuh via title saat hover. */
+.noteOneLine { align-items: center; }
+.noteOneLine .noteText { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.noteOneLine .noteIcon { margin-top: 0; }
 .note_info { background: #eaf2fb; color: #1b3a63; }
 .note_info .noteIcon { color: #2e6fb5; }
 .note_warn { background: #fbf2de; color: #5c4410; }
@@ -90,10 +94,11 @@
 .tabs { display: inline-flex; background: #f1f4f9; border: 1px solid #e4e9ef; border-radius: 8px; padding: 2px; }
 .tabs button { border: none; background: transparent; color: #64748b; font: inherit; font-size: 11px; font-weight: 700; padding: 3px 11px; border-radius: 6px; cursor: pointer; }
 .tabOn { background: #1e3a6b !important; color: #fff !important; }
-.tableWrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
-.table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.table thead th { position: sticky; top: 0; background: #fff; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em; color: #64748b; font-weight: 700; padding: 5px 8px; border-bottom: 2px solid #eef1f5; }
-.table tbody td { padding: 5px 8px; border-bottom: 1px solid #eef2f7; color: #1f2d3f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+/* overflow hidden: 10 baris dirampingkan agar muat penuh → tak perlu scrollbar vertikal. */
+.tableWrap { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.table { width: 100%; height: 100%; border-collapse: collapse; font-size: 11.5px; line-height: 1.2; }
+.table thead th { position: sticky; top: 0; background: #fff; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em; color: #64748b; font-weight: 700; padding: 4px 8px; border-bottom: 2px solid #eef1f5; }
+.table tbody td { padding: 3px 8px; border-bottom: 1px solid #eef2f7; color: #1f2d3f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .rank { color: #94a3b8; font-weight: 800; width: 24px; text-align: center; }
 

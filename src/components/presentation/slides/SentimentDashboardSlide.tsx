@@ -5,6 +5,7 @@ import {
   ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, Customized
 } from "recharts";
 import { SlideFrame } from "@/components/presentation/SlideFrame";
+import { useChartAnimation } from "@/components/presentation/chartAnimation";
 import type { SentimentDashboard, SentimentNode, SentimentStatus } from "@/types/sentiment";
 import styles from "./SentimentDashboardSlide.module.css";
 
@@ -59,6 +60,9 @@ const IcVol = sIcon(<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><pat
 const IcHome = sIcon(<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />);
 const IcArrowR = sIcon(<path d="M5 12h14M12 5l7 7-7 7" />);
 const IcArrowLeft = sIcon(<path d="M19 12H5M12 19l-7-7 7-7" />);
+const IcChat = sIcon(<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />);
+const IcEye = sIcon(<><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></>);
+const IcTrendDown = sIcon(<><polyline points="22 17 13.5 8.5 8.5 13.5 2 7" /><polyline points="16 17 22 17 22 11" /></>);
 const STATUS_ICON: Record<SentimentStatus, ReactNode> = { aman: IcShield, atensi: IcAlert, kritis: IcFlame };
 
 interface Props {
@@ -68,6 +72,7 @@ interface Props {
 }
 
 export function SentimentDashboardSlide({ data, periodLabel }: Props) {
+  const anim = useChartAnimation();
   const rootId = data?.root_id ?? "";
   const [curId, setCurId] = useState(rootId);
   useEffect(() => setCurId(rootId), [rootId]);
@@ -181,7 +186,7 @@ export function SentimentDashboardSlide({ data, periodLabel }: Props) {
           <div className={styles.donutWrap}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={pieData} dataKey="value" nameKey="name" innerRadius="64%" outerRadius="94%" startAngle={90} endAngle={-270} paddingAngle={1.2} stroke="none">
+                <Pie isAnimationActive={anim} data={pieData} dataKey="value" nameKey="name" innerRadius="64%" outerRadius="94%" startAngle={90} endAngle={-270} paddingAngle={1.2} stroke="none">
                   {pieData.map((d) => <Cell key={d.name} fill={d.c} />)}
                 </Pie>
                 <Tooltip formatter={(v: number, n: string) => [`${fmt(v)} (${pct((v / total) * 100)})`, n]} contentStyle={tipStyle} />
@@ -214,9 +219,9 @@ export function SentimentDashboardSlide({ data, periodLabel }: Props) {
                 <XAxis dataKey="label" tick={{ fontSize: 9.5, fill: C.faint }} interval={1} tickLine={false} axisLine={{ stroke: C.line }} minTickGap={6} />
                 <YAxis domain={[0, yMax]} ticks={yTicks} tick={{ fontSize: 10, fill: C.faint }} width={30} tickLine={false} axisLine={false} />
                 <Tooltip contentStyle={tipStyle} formatter={(v: number, n: string) => [fmt(v), n === "total" ? "Total" : "Negatif"]} labelFormatter={(l) => `Tanggal ${l}`} />
-                <Area type="monotone" dataKey="total" name="total" stroke="none" fill="url(#gArea)" isAnimationActive animationDuration={800} />
-                <Line type="monotone" dataKey="total" name="total" stroke={C.primary} strokeWidth={2.4} dot={false} isAnimationActive animationDuration={900} />
-                <Line type="monotone" dataKey="negative" name="negative" stroke={C.neg} strokeWidth={2.4} dot={false} isAnimationActive animationDuration={1050} />
+                <Area type="monotone" dataKey="total" name="total" stroke="none" fill="url(#gArea)" isAnimationActive={anim} animationDuration={800} />
+                <Line type="monotone" dataKey="total" name="total" stroke={C.primary} strokeWidth={2.4} dot={false} isAnimationActive={anim} animationDuration={900} />
+                <Line type="monotone" dataKey="negative" name="negative" stroke={C.neg} strokeWidth={2.4} dot={false} isAnimationActive={anim} animationDuration={1050} />
                 {peak && peak.negative > 0 && <Customized component={(props: unknown) => <PeakAnnotation chart={props} peakLabel={dayShort(peak.date)} peakVal={peak.negative} peakDate={peak.date} />} />}
               </ComposedChart>
             </ResponsiveContainer>
@@ -284,7 +289,10 @@ export function SentimentDashboardSlide({ data, periodLabel }: Props) {
                         <span className={styles.regionName}>{k.label}</span>
                         <span className={styles.regionBadge} style={{ background: STATUS_COL[k.status] }}>{pct(k.negpct)}</span>
                       </div>
-                      <div className={styles.regionIssue}>{issue}</div>
+                      <div className={styles.regionIssue}>
+                        <span className={styles.metaIc}>{IcChat}</span>
+                        <span className={styles.regionIssueTxt}>{issue}</span>
+                      </div>
                       <div className={styles.regionBar}>
                         <span style={{ width: `${(kc.positive / kt) * 100}%`, background: C.pos }} />
                         <span style={{ width: `${(kc.neutral / kt) * 100}%`, background: C.neu }} />
@@ -292,7 +300,10 @@ export function SentimentDashboardSlide({ data, periodLabel }: Props) {
                       </div>
                     </div>
                     <div className={styles.regionRight}>
-                      <span className={styles.regionTotal}>{fmt(k.mentions)} percakapan</span>
+                      <span className={styles.regionTotal}>
+                        <span className={styles.metaIc}>{IcVol}</span>
+                        {fmt(k.mentions)} percakapan
+                      </span>
                       <span className={styles.regionDrill}>Telusuri <span className={styles.regionDrillIc}>{IcArrowR}</span></span>
                     </div>
                   </button>
@@ -310,8 +321,14 @@ export function SentimentDashboardSlide({ data, periodLabel }: Props) {
                     <div key={it.key} className={styles.issueRow}>
                       <span className={styles.regionRank}>{i + 1}</span>
                       <div className={styles.issueBody}>
-                        <div className={styles.issueTitle}>{it.title}</div>
-                        <div className={styles.issueMeta}>Jangkauan {compact(it.reach)} · {fmt(it.negative)} negatif</div>
+                        <div className={styles.issueTitle}>
+                          <span className={styles.issueTitleIc}>{IcChat}</span>
+                          <span>{it.title}</span>
+                        </div>
+                        <div className={styles.issueMeta}>
+                          <span className={styles.metaItem}><span className={styles.metaIc}>{IcEye}</span>Jangkauan {compact(it.reach)}</span>
+                          <span className={styles.metaItem}><span className={`${styles.metaIc} ${styles.metaIcNeg}`}>{IcTrendDown}</span>{fmt(it.negative)} negatif</span>
+                        </div>
                         {reco && (reco.action || reco.pic) && (
                           <div className={styles.issueReco}>
                             <span className={styles.recoArrow}>{IcArrowR}</span>

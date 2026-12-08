@@ -368,6 +368,28 @@
   background: var(--lr-brand-2);
 }
 
+/* Baris breakdown (.rItem) sudah berlatar statis biru 9% = sama dgn tint hover baris,
+   sehingga hover tak terasa. Naikkan khusus baris item agar tetap jelas di atas latar
+   statisnya (label + angka ikut). */
+.table tbody tr.rItem:hover td {
+  background: color-mix(in srgb, var(--st-blue) 22%, var(--surface-1));
+}
+.table tbody tr.rItem td:hover {
+  background: color-mix(in srgb, var(--st-blue) 32%, var(--surface-1));
+}
+
+/* Crosshair KOLOM: seluruh sel + header kolom yang sedang di-hover disorot (kelas
+   .colHl ditempel lewat JS). box-shadow inset dipakai agar overlay tint tampil di ATAS
+   latar apa pun (band section/total/HPP) tanpa perlu !important. Bersama highlight
+   baris (tr:hover) → membentuk silang penanda sel aktif: baris mana × kolom apa. */
+.table .colHl {
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--st-blue) 13%, transparent);
+}
+/* Perkuat sel persilangan: kolom tersorot DI baris yang sedang di-hover. */
+.table tbody tr:hover td.colHl {
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--st-blue) 20%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cellInner > span,
   .chev {
